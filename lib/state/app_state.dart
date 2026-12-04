@@ -504,6 +504,26 @@ class AppState extends ChangeNotifier {
     }
   }
 
+  /// leg-type-20261204: one price + bus times for EVERY trip of [type] (economy|premium|vip).
+  /// Returns (message, error).
+  Future<(String?, String?)> saveLegPriceByType(
+      String leg, String type, double price, List<String> times, List<String> returnTimes) async {
+    try {
+      final res = await _api.post('/umrah-trips-leg-prices/bulk', {
+        'leg': leg,
+        'type': type,
+        'price': price,
+        'times': times,
+        if (leg == 'round') 'return_times': returnTimes,
+      }) as Map<String, dynamic>;
+      return (res['message']?.toString(), null);
+    } on ApiException catch (e) {
+      return (null, e.message);
+    } catch (_) {
+      return (null, t('activity_save_failed'));
+    }
+  }
+
   /// [leg] go | return | round; [price] null clears it (the trip stops offering that bus).
   Future<String?> saveLegPrice(int tripId, String leg, double? price) async {
     try {

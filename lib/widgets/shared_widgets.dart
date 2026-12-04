@@ -336,6 +336,19 @@ String? roomTypeLabel(Map<String, dynamic> b, String Function(String) t) {
 /// Extra rooms on a booking (0 when none / not sent).
 int bookingExtraRooms(Map<String, dynamic> b) => (b['extra_rooms'] as num?)?.toInt() ?? 0;
 
+/// rooms-20261204: private rooms the customer booked (0 = not sent / shared).
+int bookingPrivateRooms(Map<String, dynamic> b) => (b['private_rooms'] as num?)?.toInt() ?? 0;
+
+/// rooms-20261204: «2 غرف (2 + 2)» — people split evenly over the booked rooms.
+String bookingRoomsSplit(Map<String, dynamic> b, String Function(String) t) {
+  final rooms = bookingPrivateRooms(b);
+  final n = (b['persons_count'] as num?)?.toInt() ?? 0;
+  if (rooms < 1 || n < 1) return '';
+  final base = n ~/ rooms, extra = n % rooms;
+  final parts = [for (var i = 0; i < rooms; i++) base + (i < extra ? 1 : 0)];
+  return '${t('rooms_count').replaceAll('{n}', '$rooms')}${rooms > 1 ? ' (${parts.join(' + ')})' : ''}';
+}
+
 /// Clear, framed room badge (company + hotel coordinator): private / shared, and how many rooms a private booking needs.
 Widget roomTypeBadge(Map<String, dynamic> b, String Function(String) t, {bool large = true}) {
   final p = bookingPrivateRoom(b);
@@ -358,7 +371,17 @@ Widget roomTypeBadge(Map<String, dynamic> b, String Function(String) t, {bool la
       Icon(p ? Icons.lock_rounded : Icons.groups_rounded, size: large ? 18 : 15, color: fg),
       const SizedBox(width: 6),
       Text(label, style: TextStyle(fontSize: fs, fontWeight: FontWeight.w900, color: fg)),
-      if (extra > 0) ...[
+      if (p && bookingPrivateRooms(b) > 0) ...[
+        Container(
+          margin: const EdgeInsets.symmetric(horizontal: 7),
+          width: 1.4,
+          height: fs + 4,
+          color: border,
+        ),
+        Icon(Icons.king_bed_rounded, size: large ? 18 : 15, color: fg),
+        const SizedBox(width: 4),
+        Text(bookingRoomsSplit(b, t), style: TextStyle(fontSize: fs - 0.5, fontWeight: FontWeight.w800, color: fg)),
+      ] else if (extra > 0) ...[
         Container(
           margin: const EdgeInsets.symmetric(horizontal: 7),
           width: 1.4,

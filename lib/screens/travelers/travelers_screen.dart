@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../widgets/dial_country_picker.dart';
 import '../../models/models.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
@@ -211,17 +212,11 @@ class _AddTravelerSheetState extends State<_AddTravelerSheet> {
                   Row(
                     children: [
                       SizedBox(
-                        width: 100,
-                        child: DropdownButtonFormField<String>(
+                        width: 132,
+                        child: DialCodeField(
                           value: countryCode,
-                          decoration: InputDecoration(labelText: t('login_country_code')),
-                          items: const [
-                            DropdownMenuItem(value: '+966', child: Text('🇸🇦 +966')),
-                            DropdownMenuItem(value: '+20', child: Text('🇪🇬 +20')),
-                            DropdownMenuItem(value: '+971', child: Text('🇦🇪 +971')),
-                            DropdownMenuItem(value: '+965', child: Text('🇰🇼 +965')),
-                          ],
-                          onChanged: (v) => setState(() => countryCode = v ?? countryCode),
+                          label: t('login_country_code'),
+                          onChanged: (v) => setState(() => countryCode = v),
                         ),
                       ),
                       const SizedBox(width: 8),

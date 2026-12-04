@@ -1,44 +1,13 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../data/dial_codes.dart';
+import '../../widgets/dial_country_picker.dart';
 import '../../services/location_service.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
 
-class _DialCode {
-  final String dial;
-  final String iso;
-  final String flag;
-  const _DialCode(this.dial, this.iso, this.flag);
-}
 
-const _dialCodes = [
-  _DialCode('+966', 'SA', '🇸🇦'),
-  _DialCode('+20', 'EG', '🇪🇬'),
-  _DialCode('+971', 'AE', '🇦🇪'),
-  _DialCode('+965', 'KW', '🇰🇼'),
-  _DialCode('+974', 'QA', '🇶🇦'),
-  _DialCode('+973', 'BH', '🇧🇭'),
-  _DialCode('+968', 'OM', '🇴🇲'),
-  _DialCode('+962', 'JO', '🇯🇴'),
-  _DialCode('+964', 'IQ', '🇮🇶'),
-  _DialCode('+967', 'YE', '🇾🇪'),
-  _DialCode('+961', 'LB', '🇱🇧'),
-  _DialCode('+970', 'PS', '🇵🇸'),
-  _DialCode('+218', 'LY', '🇱🇾'),
-  _DialCode('+216', 'TN', '🇹🇳'),
-  _DialCode('+213', 'DZ', '🇩🇿'),
-  _DialCode('+212', 'MA', '🇲🇦'),
-  _DialCode('+249', 'SD', '🇸🇩'),
-  _DialCode('+90', 'TR', '🇹🇷'),
-  _DialCode('+92', 'PK', '🇵🇰'),
-  _DialCode('+91', 'IN', '🇮🇳'),
-  _DialCode('+880', 'BD', '🇧🇩'),
-  _DialCode('+62', 'ID', '🇮🇩'),
-  _DialCode('+60', 'MY', '🇲🇾'),
-  _DialCode('+44', 'GB', '🇬🇧'),
-  _DialCode('+1', 'US', '🇺🇸'),
-];
 
 /// تسجيل شركة جديدة — الخطوة الأولى (بيانات المالك)، زي صفحة الانضمام في
 /// الموقع. بعد النجاح بيدخل على طول، و AuthGate بيعرض خطوة بيانات الشركة.
@@ -65,7 +34,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   void initState() {
     super.initState();
     final deviceCountry = PlatformDispatcher.instance.locale.countryCode;
-    dialCode = _dialCodes.firstWhere((c) => c.iso == deviceCountry, orElse: () => _dialCodes.first).dial;
+    dialCode = dialByIso(deviceCountry)?.plusDial ?? '+966';
     _refineFromIp();
   }
 
@@ -73,8 +42,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
     final before = dialCode;
     final code = await LocationService.detectCountryCode();
     if (!mounted || code == null || dialCode != before) return;
-    final match = _dialCodes.where((c) => c.iso == code);
-    if (match.isNotEmpty) setState(() => dialCode = match.first.dial);
+    final match = dialByIso(code);
+    if (match != null) setState(() => dialCode = match.plusDial);
   }
 
   @override
@@ -205,21 +174,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     children: [
                       SizedBox(
                         width: 132,
-                        child: DropdownButtonFormField<String>(
-                          value: dialCode,
-                          isExpanded: true,
-                          decoration: InputDecoration(
-                            labelText: t('login_country_code'),
-                            contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+                        child: DialCodeField(
+                            value: dialCode,
+                            label: t('login_country_code'),
+                            onChanged: (v) => setState(() => dialCode = v),
                           ),
-                          items: _dialCodes
-                              .map((c) => DropdownMenuItem(
-                                    value: c.dial,
-                                    child: Text('${c.flag} ${c.dial}', overflow: TextOverflow.visible),
-                                  ))
-                              .toList(),
-                          onChanged: (v) => setState(() => dialCode = v ?? dialCode),
-                        ),
                       ),
                       const SizedBox(width: 8),
                       Expanded(

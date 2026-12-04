@@ -1,6 +1,8 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../data/dial_codes.dart';
+import '../../widgets/dial_country_picker.dart';
 import '../../services/location_service.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
@@ -8,19 +10,7 @@ import 'register_screen.dart';
 
 enum _LoginMode { email, phone }
 
-class _CountryOption {
-  final String dialCode;
-  final String isoCode;
-  final String flag;
-  const _CountryOption(this.dialCode, this.isoCode, this.flag);
-}
 
-const _countryOptions = [
-  _CountryOption('+966', 'SA', '🇸🇦'),
-  _CountryOption('+20', 'EG', '🇪🇬'),
-  _CountryOption('+971', 'AE', '🇦🇪'),
-  _CountryOption('+965', 'KW', '🇰🇼'),
-];
 
 class LoginScreen extends StatefulWidget {
   final VoidCallback onLoggedIn;
@@ -52,8 +42,7 @@ class _LoginScreenState extends State<LoginScreen> {
   /// المستخدم الفعلي (IP) ما قدرناش نحدده أو مطابقش أي دولة مدعومة.
   String _detectDefaultCountryCode() {
     final deviceCountry = PlatformDispatcher.instance.locale.countryCode;
-    final match = _countryOptions.where((c) => c.isoCode == deviceCountry);
-    return match.isNotEmpty ? match.first.dialCode : _countryOptions.first.dialCode;
+    return dialByIso(deviceCountry)?.plusDial ?? '+966';
   }
 
   /// بيحسّن الاختيار الافتراضي بموقع المستخدم الفعلي (عبر IP، من غير أي
@@ -63,10 +52,10 @@ class _LoginScreenState extends State<LoginScreen> {
     final detectedAt = countryCode;
     final code = await LocationService.detectCountryCode();
     if (!mounted || code == null) return;
-    final match = _countryOptions.where((c) => c.isoCode == code);
-    if (match.isEmpty) return;
+    final match = dialByIso(code);
+    if (match == null) return;
     if (countryCode != detectedAt) return; // المستخدم غيّرها يدويًا فعلًا
-    setState(() => countryCode = match.first.dialCode);
+    setState(() => countryCode = match.plusDial);
   }
 
   @override
@@ -161,20 +150,10 @@ class _LoginScreenState extends State<LoginScreen> {
                       children: [
                         SizedBox(
                           width: 132,
-                          child: DropdownButtonFormField<String>(
+                          child: DialCodeField(
                             value: countryCode,
-                            isExpanded: true,
-                            decoration: InputDecoration(
-                              labelText: t('login_country_code'),
-                              contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
-                            ),
-                            items: _countryOptions
-                                .map((c) => DropdownMenuItem(
-                                      value: c.dialCode,
-                                      child: Text('${c.flag} ${c.dialCode}', overflow: TextOverflow.visible),
-                                    ))
-                                .toList(),
-                            onChanged: (v) => setState(() => countryCode = v ?? countryCode),
+                            label: t('login_country_code'),
+                            onChanged: (v) => setState(() => countryCode = v),
                           ),
                         ),
                         const SizedBox(width: 8),

@@ -586,6 +586,18 @@ class _TripWizardScreenState extends State<TripWizardScreen> with WidgetsBinding
       setState(() => error = t('err_trip_price_required'));
       return;
     }
+    // 2026-12-04: the private-room (1 person) price is required for every trip.
+    if (step == 1 && (double.tryParse(singleRoomPriceCtrl.text.trim()) ?? 0) <= 0) {
+      setState(() => error = t('err_single_room_required'));
+      return;
+    }
+    if (step == 1 &&
+        !familyPrices.any((f) =>
+            int.tryParse(f.personsCtrl.text.trim()) == 2 &&
+            (double.tryParse(f.priceCtrl.text.trim()) ?? 0) > 0)) {
+      setState(() => error = t('err_two_room_required'));
+      return;
+    }
     setState(() => error = null);
     if (step < stepTitleKeys.length - 1) {
       setState(() => step++);
