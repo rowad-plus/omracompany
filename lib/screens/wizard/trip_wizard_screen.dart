@@ -101,6 +101,8 @@ class _TripWizardScreenState extends State<TripWizardScreen> with WidgetsBinding
   // Saudi only: one-way prices per person, SAR, no stay.
   final priceGoOnlyCtrl = TextEditingController();
   final priceReturnOnlyCtrl = TextEditingController();
+  // «ذهاب وعودة» bus-only price (2026-12-04); empty = server default (go + 15, VIP + 25).
+  final priceRoundTripCtrl = TextEditingController();
   // «تمديد الإقامة» per person per day (2026-11-24)
   final extPersonCtrl = TextEditingController();
   final extFamilyCtrl = TextEditingController();
@@ -233,6 +235,7 @@ class _TripWizardScreenState extends State<TripWizardScreen> with WidgetsBinding
         'price': priceCtrl.text,
         'price_go_only': priceGoOnlyCtrl.text,
         'price_return_only': priceReturnOnlyCtrl.text,
+        'price_round_trip': priceRoundTripCtrl.text,
         'ext_person': extPersonCtrl.text,
         'ext_family': extFamilyCtrl.text,
         'extra_room_price': extraRoomPriceCtrl.text,
@@ -317,6 +320,7 @@ class _TripWizardScreenState extends State<TripWizardScreen> with WidgetsBinding
       priceCtrl.text = s('price');
       priceGoOnlyCtrl.text = s('price_go_only');
       priceReturnOnlyCtrl.text = s('price_return_only');
+      priceRoundTripCtrl.text = s('price_round_trip');
       extPersonCtrl.text = s('ext_person');
       extFamilyCtrl.text = s('ext_family');
       extraRoomPriceCtrl.text = s('extra_room_price');
@@ -408,6 +412,7 @@ class _TripWizardScreenState extends State<TripWizardScreen> with WidgetsBinding
       priceCtrl.text = '${data['price'] ?? ''}';
       priceGoOnlyCtrl.text = data['price_go_only'] == null ? '' : '${data['price_go_only']}'.replaceAll(RegExp(r'\.0+$'), '');
       priceReturnOnlyCtrl.text = data['price_return_only'] == null ? '' : '${data['price_return_only']}'.replaceAll(RegExp(r'\.0+$'), '');
+      priceRoundTripCtrl.text = data['price_round_trip'] == null ? '' : '${data['price_round_trip']}'.replaceAll(RegExp(r'\.0+$'), '');
       extPersonCtrl.text = data['extension_price_person'] == null ? '' : '${data['extension_price_person']}'.replaceAll(RegExp(r'\.0+$'), '');
       extFamilyCtrl.text = data['extension_price_family'] == null ? '' : '${data['extension_price_family']}'.replaceAll(RegExp(r'\.0+$'), '');
       extraRoomPriceCtrl.text = data['extra_room_price'] == null ? '' : '${data['extra_room_price']}'.replaceAll(RegExp(r'\.0+$'), '');
@@ -475,6 +480,7 @@ class _TripWizardScreenState extends State<TripWizardScreen> with WidgetsBinding
     priceCtrl.dispose();
     priceGoOnlyCtrl.dispose();
     priceReturnOnlyCtrl.dispose();
+    priceRoundTripCtrl.dispose();
     extPersonCtrl.dispose();
     extFamilyCtrl.dispose();
     extraRoomPriceCtrl.dispose();
@@ -642,6 +648,7 @@ class _TripWizardScreenState extends State<TripWizardScreen> with WidgetsBinding
       if (context.read<AppState>().companyIsSaudi) ...{
         'price_go_only': double.tryParse(priceGoOnlyCtrl.text.trim()),
         'price_return_only': double.tryParse(priceReturnOnlyCtrl.text.trim()),
+        'price_round_trip': double.tryParse(priceRoundTripCtrl.text.trim()),
       },
       // Duration = Makkah days + Madinah nights (none for a Madinah day visit).
       'duration_days': _totalDays,
@@ -1244,6 +1251,15 @@ class _TripWizardScreenState extends State<TripWizardScreen> with WidgetsBinding
             controller: priceReturnOnlyCtrl,
             keyboardType: TextInputType.number,
             decoration: InputDecoration(labelText: t('field_price_return_only'), suffixText: 'ر.س'),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: priceRoundTripCtrl,
+            keyboardType: TextInputType.number,
+            decoration: InputDecoration(
+                labelText: t('field_price_round_trip'),
+                hintText: t('field_price_round_trip_hint'),
+                suffixText: 'ر.س'),
           ),
           const SizedBox(height: 16),
           _timesSection(backTimes, t('return_times_label'), t('return_times_hint')),

@@ -670,7 +670,7 @@ class AppStrings {
     },
     'status_pending': {AppLanguage.ar: 'قيد الانتظار', AppLanguage.en: 'Pending'},
     'action_confirm_booking': {AppLanguage.ar: 'تأكيد الحجز', AppLanguage.en: 'Confirm booking'},
-    'action_mark_paid_confirm': {AppLanguage.ar: 'تم الدفع — تأكيد الحجز', AppLanguage.en: 'Paid — confirm booking'},
+    'action_mark_paid_confirm': {AppLanguage.ar: '✓ تم الحجز', AppLanguage.en: '✓ Booked'},
     'family_auto_hint': {AppLanguage.ar: '⚙ محسوب تلقائياً من أسعارك — تقدر تعدّله', AppLanguage.en: '⚙ Filled automatically from your prices — you can edit it'},
     'extension_prices_label': {AppLanguage.ar: 'تمديد الإقامة — سعر اليوم (اختياري)', AppLanguage.en: 'Stay extension — price per day (optional)'},
     'extension_prices_hint': {
@@ -704,8 +704,8 @@ class AppStrings {
     'action_mark_remaining_paid': {AppLanguage.ar: 'تم دفع المتبقي', AppLanguage.en: 'Remaining paid'},
     'mark_remaining_paid_question': {AppLanguage.ar: 'تأكيد أن العميل دفع المبلغ المتبقي؟', AppLanguage.en: 'Confirm the customer paid the remaining amount?'},
     'mark_paid_question': {
-      AppLanguage.ar: 'تأكيد أن العميل دفع المبلغ كاملاً وتأكيد الحجز؟',
-      AppLanguage.en: 'Confirm the customer paid in full and confirm the booking?',
+      AppLanguage.ar: 'تأكيد أن الحجز تم مع العميل؟ ستُحسب عمولة المنصة على هذا الحجز وتظهر في محفظتك.',
+      AppLanguage.en: 'Confirm this booking was made with the customer? The platform commission is charged and shows in your wallet.',
     },
     'booking_payment_label': {AppLanguage.ar: 'الدفع', AppLanguage.en: 'Payment'},
     'booking_contact_label': {AppLanguage.ar: 'التواصل مع العميل', AppLanguage.en: 'Contact the customer'},
@@ -1766,6 +1766,73 @@ class AppStrings {
       AppLanguage.ar: 'سعر الرجوع من مكة', AppLanguage.en: 'Return from Makkah price', AppLanguage.fr: 'Prix retour de La Mecque',
       AppLanguage.tr: 'Mekke dönüş fiyatı', AppLanguage.ur: 'مکہ سے واپسی کی قیمت',
       AppLanguage.id: 'Harga pulang dari Makkah', AppLanguage.ms: 'Harga pulang dari Mekah',
+    },
+    'field_price_round_trip': {
+      AppLanguage.ar: 'سعر الذهاب والعودة (باص فقط)', AppLanguage.en: 'Round trip price (bus only)', AppLanguage.fr: 'Prix aller-retour (bus seul)',
+      AppLanguage.tr: 'Gidiş-dönüş fiyatı (sadece otobüs)', AppLanguage.ur: 'آنے جانے کی قیمت (صرف بس)',
+      AppLanguage.id: 'Harga pulang-pergi (bus saja)', AppLanguage.ms: 'Harga pergi-balik (bas sahaja)',
+    },
+    'field_price_round_trip_hint': {
+      AppLanguage.ar: 'اتركه فارغاً: سعر الذهاب + 15 (VIP + 25)', AppLanguage.en: 'Leave empty: go price + 15 (VIP + 25)', AppLanguage.fr: 'Vide : prix aller + 15 (VIP + 25)',
+      AppLanguage.tr: 'Boş bırakın: gidiş + 15 (VIP + 25)', AppLanguage.ur: 'خالی چھوڑیں: جانے کی قیمت + 15 (VIP + 25)',
+      AppLanguage.id: 'Kosongkan: harga pergi + 15 (VIP + 25)', AppLanguage.ms: 'Biarkan kosong: harga pergi + 15 (VIP + 25)',
+    },
+    // 2026-12-04 home: bus-only price shortcuts (one leg per button).
+    'action_add_leg_round': {
+      AppLanguage.ar: 'نقل فقط ذهاب وعودة', AppLanguage.en: 'Bus only — round trip',
+      AppLanguage.ur: 'صرف بس — آنا جانا', AppLanguage.fr: 'Bus seul — aller-retour',
+    },
+    'action_add_leg_go': {
+      AppLanguage.ar: 'ذهاب فقط', AppLanguage.en: 'One way (to Makkah)',
+      AppLanguage.ur: 'صرف جانا', AppLanguage.fr: 'Aller simple',
+    },
+    'action_add_leg_return': {
+      AppLanguage.ar: 'عودة فقط', AppLanguage.en: 'Return only',
+      AppLanguage.ur: 'صرف واپسی', AppLanguage.fr: 'Retour seul',
+    },
+    'leg_sheet_hint': {
+      AppLanguage.ar: 'اكتب سعر هذا النقل لكل رحلة تريد عرضه فيها. اتركه فارغاً لإخفائه.',
+      AppLanguage.en: 'Enter this bus price for each trip you want to offer it on. Leave empty to hide it.',
+    },
+    'leg_sheet_empty': {
+      AppLanguage.ar: 'لا توجد رحلات بعد. أضف رحلة أولاً ثم ضع سعر النقل.',
+      AppLanguage.en: 'No trips yet. Add a trip first, then set the bus price.',
+    },
+    'leg_sheet_saved': {
+      AppLanguage.ar: 'تم حفظ الأسعار', AppLanguage.en: 'Prices saved',
+    },
+    'leg_sheet_nothing': {
+      AppLanguage.ar: 'لم يتغير أي سعر', AppLanguage.en: 'No price changed',
+    },
+    // office-commission-20261204
+    'office_check_title': {AppLanguage.ar: 'العميل يقول إن الحجز تم معكم', AppLanguage.en: 'The customer says the booking was made with you'},
+    'office_check_body': {
+      AppLanguage.ar: 'هل هذا صحيح؟ عند الموافقة يتأكد الحجز وتُحسب عمولة المنصة. إذا لم تردّ خلال المهلة يتأكد تلقائياً.',
+      AppLanguage.en: 'Is this right? Approving confirms the booking and charges the platform commission. With no answer it is confirmed automatically.',
+    },
+    'office_check_deadline': {AppLanguage.ar: 'آخر موعد للرد', AppLanguage.en: 'Answer by'},
+    'office_check_yes': {AppLanguage.ar: '✓ صحيح', AppLanguage.en: '✓ Correct'},
+    'office_check_no': {AppLanguage.ar: 'غير صحيح', AppLanguage.en: 'Not correct'},
+    'office_check_no_question': {
+      AppLanguage.ar: 'الحجز لم يتم معكم؟ ستراجع إدارة المنصة الطلب.',
+      AppLanguage.en: 'The booking was not made with you? The platform will review it.',
+    },
+    'office_check_disputed': {AppLanguage.ar: 'قيد مراجعة الإدارة: العميل يقول تم الحجز وأنتم نفيتم', AppLanguage.en: 'Under platform review: customer says booked, you said no'},
+    'commission_title': {AppLanguage.ar: 'عمولة المنصة المستحقة عليك', AppLanguage.en: 'Platform commission you owe'},
+    'commission_hint': {
+      AppLanguage.ar: 'تُحسب على الحجوزات التي يدفعها العميل لك مباشرة عند «تم الحجز».',
+      AppLanguage.en: 'Charged on bookings the customer pays you directly, when you mark them booked.',
+    },
+    'commission_pay': {AppLanguage.ar: 'سدّد الآن (بطاقة / Apple Pay)', AppLanguage.en: 'Pay now (card / Apple Pay)'},
+    'commission_pay_short': {AppLanguage.ar: 'سدّد الآن', AppLanguage.en: 'Pay now'},
+    'commission_paid_all': {AppLanguage.ar: 'لا توجد مستحقات عليك', AppLanguage.en: 'Nothing owed'},
+    'commission_list': {AppLanguage.ar: 'العمولات', AppLanguage.en: 'Commissions'},
+    'commission_due': {AppLanguage.ar: 'مستحقة', AppLanguage.en: 'Due'},
+    'commission_paid': {AppLanguage.ar: 'مسددة', AppLanguage.en: 'Paid'},
+    'commission_waived': {AppLanguage.ar: 'معفاة', AppLanguage.en: 'Waived'},
+    'commission_after_pay': {
+      AppLanguage.ar: 'بعد إتمام الدفع ارجع للتطبيق واسحب الشاشة للتحديث.',
+      AppLanguage.en: 'After paying, come back and pull to refresh.',
     },
     'upload_video': {
       AppLanguage.ar: 'رفع فيديو للرحلة', AppLanguage.en: 'Upload a trip video', AppLanguage.fr: 'Ajouter une vidéo du voyage',

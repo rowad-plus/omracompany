@@ -1139,6 +1139,69 @@ class _BookingDetailSheetState extends State<_BookingDetailSheet> {
                 ],
               ],
 
+              // ── office-commission-20261204: the pilgrim says the booking was made with us ──
+              if (!busy && status == 'pending' && b['office_check_status'] == 'customer_yes') ...[
+                const SizedBox(height: 14),
+                _SheetCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(children: [
+                        const Icon(Icons.record_voice_over_outlined, size: 20, color: AppColors.success),
+                        const SizedBox(width: 8),
+                        Expanded(
+                            child: Text(t('office_check_title'),
+                                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800))),
+                      ]),
+                      const SizedBox(height: 6),
+                      Text(t('office_check_body'), style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
+                      if (b['office_check_deadline'] != null)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 4),
+                          child: Text(
+                              '${t('office_check_deadline')}: ${'${b['office_check_deadline']}'.replaceFirst('T', ' ').substring(0, 16)}',
+                              style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700)),
+                        ),
+                      const SizedBox(height: 10),
+                      Row(children: [
+                        Expanded(
+                          child: ElevatedButton(
+                            style: ElevatedButton.styleFrom(backgroundColor: AppColors.success),
+                            onPressed: () => _run(() => state.decideOfficeCheck(b['id'] as int, 'approve')),
+                            child: Text(t('office_check_yes')),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: OutlinedButton(
+                            style: OutlinedButton.styleFrom(foregroundColor: AppColors.danger),
+                            onPressed: () async {
+                              final ok = await showDialog<bool>(
+                                context: context,
+                                builder: (ctx) => AlertDialog(
+                                  content: Text(t('office_check_no_question')),
+                                  actions: [
+                                    TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(t('action_cancel'))),
+                                    ElevatedButton(onPressed: () => Navigator.pop(ctx, true), child: Text(t('action_confirm'))),
+                                  ],
+                                ),
+                              );
+                              if (ok == true) _run(() => state.decideOfficeCheck(b['id'] as int, 'reject'));
+                            },
+                            child: Text(t('office_check_no')),
+                          ),
+                        ),
+                      ]),
+                    ],
+                  ),
+                ),
+              ],
+              if (!busy && b['office_check_status'] == 'office_rejected') ...[
+                const SizedBox(height: 10),
+                Text(t('office_check_disputed'),
+                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.danger)),
+              ],
+
               // ── Booking decisions (pending only) ──
               if (busy)
                 const Padding(padding: EdgeInsets.only(top: 18), child: Center(child: CircularProgressIndicator()))
@@ -1146,7 +1209,8 @@ class _BookingDetailSheetState extends State<_BookingDetailSheet> {
                 const SizedBox(height: 16),
                 // Booking without payment: the company collected the money
                 // itself → mark it paid and confirm in one tap.
-                if (b['requires_payment'] != true && !paid) ...[
+                // office-commission-20261204: «تم الحجز» for every unpaid booking (abandoned online payment too).
+                if (!paid && b['payment_status'] != 'partially_paid') ...[
                   ElevatedButton.icon(
                     style: ElevatedButton.styleFrom(backgroundColor: AppColors.success),
                     onPressed: () async {
@@ -1169,16 +1233,16 @@ class _BookingDetailSheetState extends State<_BookingDetailSheet> {
                 ],
                 Row(
                   children: [
-                    Expanded(
-                      child: ElevatedButton(
-                        // Still waiting for the customer's online payment → can't confirm yet.
-                        onPressed: b['requires_payment'] == true
-                            ? null
-                            : () => _run(() => state.confirmBooking(b['id'] as int)),
-                        child: Text(t('action_confirm_booking')),
+                    // Paid online → plain confirm; unpaid → «تم الحجز» above does it.
+                    if (paid) ...[
+                      Expanded(
+                        child: ElevatedButton(
+                          onPressed: () => _run(() => state.confirmBooking(b['id'] as int)),
+                          child: Text(t('action_confirm_booking')),
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 10),
+                      const SizedBox(width: 10),
+                    ],
                     Expanded(
                       child: OutlinedButton(
                         style: OutlinedButton.styleFrom(foregroundColor: AppColors.danger),

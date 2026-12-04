@@ -494,6 +494,28 @@ class AppState extends ChangeNotifier {
     }
   }
 
+  /// 2026-12-04: bus-only prices per trip (go / return / round), edited one leg at a time from the home shortcuts.
+  Future<List<Map<String, dynamic>>?> fetchLegPrices() async {
+    try {
+      final res = await _api.get('/umrah-trips-leg-prices') as Map<String, dynamic>;
+      return (res['trips'] as List<dynamic>).map((e) => Map<String, dynamic>.from(e as Map)).toList();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// [leg] go | return | round; [price] null clears it (the trip stops offering that bus).
+  Future<String?> saveLegPrice(int tripId, String leg, double? price) async {
+    try {
+      await _api.patch('/umrah-trips/$tripId/leg-price', {'leg': leg, 'price': price});
+      return null;
+    } on ApiException catch (e) {
+      return e.message;
+    } catch (_) {
+      return t('activity_save_failed');
+    }
+  }
+
   Future<String?> toggleApiTrip(int id) async {
     try {
       await _api.patch('/umrah-trips/$id/toggle');
@@ -677,6 +699,31 @@ class AppState extends ChangeNotifier {
       return e.message;
     } catch (_) {
       return 'تعذّر تسجيل الدفع';
+    }
+  }
+
+  /// office-commission-20261204: the pilgrim says the booking was made with us → approve | reject.
+  Future<String?> decideOfficeCheck(int id, String decision) async {
+    try {
+      await _api.patch('/bookings/$id/office-check', {'decision': decision});
+      await fetchBookings();
+      return null;
+    } on ApiException catch (e) {
+      return e.message;
+    } catch (_) {
+      return t('activity_save_failed');
+    }
+  }
+
+  /// office-commission-20261204: starts the online payment of all owed commission → checkout URL.
+  Future<(String?, String?)> startCommissionPayment() async {
+    try {
+      final res = await _api.post('/wallet/commission/pay') as Map<String, dynamic>;
+      return (res['url'] as String?, null);
+    } on ApiException catch (e) {
+      return (null, e.message);
+    } catch (_) {
+      return (null, t('activity_save_failed'));
     }
   }
 

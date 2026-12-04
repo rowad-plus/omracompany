@@ -10,6 +10,8 @@ import '../trips/trip_detail_screen.dart';
 import '../wizard/trip_wizard_screen.dart';
 import '../hotels/hotels_screen.dart';
 import '../transport/transport_screen.dart';
+import '../transport/leg_price_sheet.dart';
+import '../wallet/wallet_screen.dart';
 
 class HomeDashboard extends StatefulWidget {
   const HomeDashboard({super.key});
@@ -25,11 +27,76 @@ class _HomeDashboardState extends State<HomeDashboard> {
     context.read<AppState>().fetchDashboard();
     context.read<AppState>().fetchApiTrips();
     context.read<AppState>().fetchBookings();
+    _loadCommission();
   }
 
   Future<void> _refreshAll() async {
     final s = context.read<AppState>();
-    await Future.wait([s.fetchDashboard(), s.fetchApiTrips(), s.fetchBookings()]);
+    await Future.wait([s.fetchDashboard(), s.fetchApiTrips(), s.fetchBookings(), _loadCommission()]);
+  }
+
+  /// 2026-12-04: platform commission the office owes (wallet banner, owner only).
+  Map<String, dynamic>? _commission;
+  Future<void> _loadCommission() async {
+    final s = context.read<AppState>();
+    if (!s.currentRoles.contains(UserRole.owner)) return;
+    try {
+      final res = await s.api.get('/wallet?per_page=5') as Map<String, dynamic>;
+      final c = res['office_commission'];
+      if (mounted) setState(() => _commission = c is Map ? Map<String, dynamic>.from(c) : null);
+    } catch (_) {}
+  }
+
+  Future<void> _openWallet() async {
+    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => const WalletScreen()));
+    if (mounted) _loadCommission();
+  }
+
+  Widget _walletBanner(String Function(String) t) {
+    final due = double.tryParse('${_commission?['due_total'] ?? 0}') ?? 0;
+    final count = _commission?['due_count'] ?? 0;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(18, 8, 18, 4),
+      child: Material(
+        color: const Color(0xFFFFF7ED),
+        borderRadius: BorderRadius.circular(16),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: _openWallet,
+          child: Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: const Color(0xFFFDBA74)),
+            ),
+            child: Row(children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(color: const Color(0xFFC2410C), borderRadius: BorderRadius.circular(12)),
+                child: const Icon(Icons.account_balance_wallet_outlined, color: Colors.white),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(t('commission_title'), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 2),
+                  Text('${due.toStringAsFixed(2)} ر.س',
+                      style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: Color(0xFFC2410C))),
+                  Text('$count ${t('unit_booking')}', style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
+                ]),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                decoration: BoxDecoration(color: const Color(0xFFC2410C), borderRadius: BorderRadius.circular(10)),
+                child: Text(t('commission_pay_short'),
+                    style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w800)),
+              ),
+            ]),
+          ),
+        ),
+      ),
+    );
   }
 
   Future<void> _openTrip(int? id) async {
@@ -200,6 +267,8 @@ class _HomeDashboardState extends State<HomeDashboard> {
               ],
             ),
           ),
+          // 2026-12-04: wallet banner when the office owes platform commission.
+          if ((double.tryParse('${_commission?['due_total'] ?? 0}') ?? 0) > 0) _walletBanner(t),
           // 2026-11-27: quick add — trip, then hotel, then bus (owner or matching permission).
           Padding(
             padding: const EdgeInsets.fromLTRB(18, 6, 18, 0),
@@ -240,6 +309,22 @@ class _HomeDashboardState extends State<HomeDashboard> {
                     icon: const Icon(Icons.directions_bus_outlined),
                     label: Text(t('action_add_bus_home')),
                     style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+                  ),
+                ],
+                // 2026-12-04: bus-only prices, one icon per leg (Saudi offices; the office types only that price).
+                if (state.companyIsSaudi && _may(state, 'umrah.manage')) ...[
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      for (final (leg, icon, key) in const [
+                        ('round', Icons.sync_alt, 'action_add_leg_round'),
+                        ('go', Icons.arrow_forward, 'action_add_leg_go'),
+                        ('return', Icons.arrow_back, 'action_add_leg_return'),
+                      ]) ...[
+                        if (leg != 'round') const SizedBox(width: 8),
+                        Expanded(child: _legTile(icon, t(key), () => showLegPriceSheet(context, leg))),
+                      ],
+                    ],
                   ),
                 ],
               ],
@@ -368,6 +453,52 @@ class _HomeDashboardState extends State<HomeDashboard> {
 
 /// "12/10 — Day 3 of 10 — 18/40 seats" for current trips,
 /// "12/10 — 10 days — 18/40 seats" for upcoming ones.
+/// Home shortcut tile: icon over a short label (bus-only price legs).
+Widget _legTile(IconData icon, String label, VoidCallback onTap) {
+  return Material(
+    color: AppColors.surface,
+    borderRadius: BorderRadius.circular(14),
+    child: InkWell(
+      borderRadius: BorderRadius.circular(14),
+      onTap: onTap,
+      child: Container(
+        height: 84,
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: AppColors.primary.withValues(alpha: 0.35)),
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Stack(
+              clipBehavior: Clip.none,
+              children: [
+                const Icon(Icons.directions_bus_outlined, color: AppColors.primary, size: 26),
+                Positioned(
+                  bottom: -4,
+                  right: -10,
+                  child: Container(
+                    padding: const EdgeInsets.all(1.5),
+                    decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
+                    child: Icon(icon, size: 11, color: Colors.white),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(label,
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, height: 1.2)),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
 String _tripSubtitle(Map<String, dynamic> trip, String Function(String) t) {
   final parts = <String>[];
   final start = DateTime.tryParse(trip['start_date'] as String? ?? '');

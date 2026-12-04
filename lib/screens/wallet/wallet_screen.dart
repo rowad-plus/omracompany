@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/shared_widgets.dart';
@@ -66,6 +67,24 @@ class _WalletScreenState extends State<WalletScreen> {
         });
       }
     }
+  }
+
+  bool paying = false;
+
+  /// Opens Paymob's checkout in the browser (card / mada / Apple Pay), then the user pulls to refresh.
+  Future<void> _payCommission() async {
+    final state = context.read<AppState>();
+    setState(() => paying = true);
+    final (url, err) = await state.startCommissionPayment();
+    if (!mounted) return;
+    setState(() => paying = false);
+    if (url == null) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(err ?? '')));
+      return;
+    }
+    await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(state.t('commission_after_pay'))));
   }
 
   void _openTickets({bool newTicket = false}) async {
@@ -139,6 +158,12 @@ class _WalletScreenState extends State<WalletScreen> {
               ],
             ),
           ),
+
+        // ── office-commission-20261204: platform commission owed by the office ──
+        if ((data!['office_commission'] as Map?)?['enabled'] == true) ...[
+          _CommissionCard(block: Map<String, dynamic>.from(data!['office_commission'] as Map), onPay: _payCommission, paying: paying),
+          const SizedBox(height: 12),
+        ],
 
         // ── الرصيد ──
         Container(
@@ -439,4 +464,91 @@ String _date(dynamic iso) {
   if (d == null) return '';
   String two(int x) => x.toString().padLeft(2, '0');
   return '${d.year}/${two(d.month)}/${two(d.day)}  ${two(d.hour)}:${two(d.minute)}';
+}
+
+/// office-commission-20261204: what the office owes the platform for bookings paid to it directly.
+class _CommissionCard extends StatelessWidget {
+  final Map<String, dynamic> block;
+  final VoidCallback onPay;
+  final bool paying;
+  const _CommissionCard({required this.block, required this.onPay, required this.paying});
+
+  static String _n(dynamic v) => (double.tryParse('$v') ?? 0).toStringAsFixed(2);
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.watch<AppState>().t;
+    final due = double.tryParse('${block['due_total']}') ?? 0;
+    final items = ((block['items'] as List?) ?? const []).cast<Map<String, dynamic>>();
+    final others = Map<String, dynamic>.from((block['due_by_currency'] as Map?) ?? const {})..remove('SAR');
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: due > 0 ? const Color(0xFFFFF7ED) : AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: due > 0 ? const Color(0xFFFDBA74) : const Color(0xFFE5E7EB)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(children: [
+            const Icon(Icons.percent, size: 20, color: Color(0xFFC2410C)),
+            const SizedBox(width: 8),
+            Expanded(child: Text(t('commission_title'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800))),
+          ]),
+          const SizedBox(height: 8),
+          Text(due > 0 ? '${_n(due)} ر.س' : t('commission_paid_all'),
+              style: TextStyle(fontSize: due > 0 ? 24 : 14, fontWeight: FontWeight.w800, color: due > 0 ? const Color(0xFFC2410C) : AppColors.success)),
+          for (final e in others.entries)
+            Text('${_n(e.value)} ${e.key}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+          const SizedBox(height: 4),
+          Text('${t('commission_hint')} (${(block['percent'] as num?)?.toStringAsFixed(0) ?? ''}%)',
+              style: const TextStyle(fontSize: 11.5, color: AppColors.textMuted)),
+          if (block['can_pay'] == true) ...[
+            const SizedBox(height: 12),
+            ElevatedButton.icon(
+              onPressed: paying ? null : onPay,
+              style: ElevatedButton.styleFrom(minimumSize: const Size.fromHeight(46), backgroundColor: const Color(0xFFC2410C), foregroundColor: Colors.white),
+              icon: paying
+                  ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                  : const Icon(Icons.credit_card),
+              label: Text(t('commission_pay')),
+            ),
+          ],
+          if (items.isNotEmpty)
+            Theme(
+              data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+              child: ExpansionTile(
+                tilePadding: EdgeInsets.zero,
+                title: Text('${t('commission_list')} (${items.length})', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+                children: [
+                  for (final i in items)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 6),
+                      child: Row(children: [
+                        Expanded(
+                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            Text('${i['booking_ref']}  ${i['customer'] ?? ''}',
+                                style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
+                            Text('${_n(i['booking_total'])} × ${(i['percent'] as num).toStringAsFixed(0)}% · ${'${i['date']}'.substring(0, 10)}',
+                                style: const TextStyle(fontSize: 11, color: AppColors.textMuted)),
+                          ]),
+                        ),
+                        Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                          Text('${_n(i['amount'])} ${i['currency']}', style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800)),
+                          Text(t(i['status'] == 'due' ? 'commission_due' : (i['status'] == 'paid' ? 'commission_paid' : 'commission_waived')),
+                              style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                  color: i['status'] == 'due' ? AppColors.danger : (i['status'] == 'paid' ? AppColors.success : AppColors.textMuted))),
+                        ]),
+                      ]),
+                    ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
 }
