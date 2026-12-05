@@ -31,11 +31,16 @@ class TripRun {
       final freq = data['recurrence_frequency'] as String?;
       DateTime? last;
       DateTime? next;
-      if (freq == 'weekly' && data['recurrence_day_of_week'] != null) {
-        final dow = (data['recurrence_day_of_week'] as num).toInt(); // 0 = الأحد
-        final back = (today.weekday % 7 - dow + 7) % 7;
-        last = today.subtract(Duration(days: back));
-        next = back == 0 ? today : last.add(const Duration(days: 7));
+      final dows = <int>[
+        for (final d in (data['recurrence_days'] is List ? data['recurrence_days'] as List : const [])) if (d is num) d.toInt(),
+      ];
+      if (dows.isEmpty && data['recurrence_day_of_week'] != null) dows.add((data['recurrence_day_of_week'] as num).toInt());
+      if (freq == 'weekly' && dows.isNotEmpty) {
+        // 0 = الأحد — multi-weekday-20261206: closest past/next run over all chosen days
+        final backs = dows.map((dow) => (today.weekday % 7 - dow + 7) % 7).toList()..sort();
+        last = today.subtract(Duration(days: backs.first));
+        final ahead = dows.map((dow) => (dow - today.weekday % 7 + 7) % 7).toList()..sort();
+        next = today.add(Duration(days: ahead.first));
       } else if (freq == 'monthly' && data['recurrence_day_of_month'] != null) {
         final dom = (data['recurrence_day_of_month'] as num).toInt();
         DateTime onMonth(int y, int m) {

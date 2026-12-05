@@ -78,7 +78,19 @@ class _TripWizardScreenState extends State<TripWizardScreen> with WidgetsBinding
   final List<TimeOfDay?> goTimes = [null];
   final List<TimeOfDay?> backTimes = [null];
   String recurrenceFrequency = 'weekly';
-  int recurrenceDayOfWeek = 0;
+  // multi-weekday-20261206: a weekly trip can run on several weekdays (0 = الأحد).
+  final Set<int> recurrenceDays = {0};
+  List<int> get _sortedRecurrenceDays => recurrenceDays.toList()..sort();
+  void _setRecurrenceDays(dynamic list, dynamic single) {
+    final days = <int>{
+      for (final d in (list is List ? list : const [])) if (d is num && d >= 0 && d <= 6) d.toInt(),
+    };
+    if (days.isEmpty && single is num) days.add(single.toInt());
+    if (days.isEmpty) days.add(0);
+    recurrenceDays
+      ..clear()
+      ..addAll(days);
+  }
   int recurrenceDayOfMonth = 1;
   String destMode = 'makkah_madinah';
   /// Saudi companies only: 'visit' (Madinah day trip, no nights) or 'overnight'.
@@ -222,7 +234,7 @@ class _TripWizardScreenState extends State<TripWizardScreen> with WidgetsBinding
         'go_times': _hhmmList(goTimes),
         'back_times': _hhmmList(backTimes),
         'recurrence_frequency': recurrenceFrequency,
-        'recurrence_day_of_week': recurrenceDayOfWeek,
+        'recurrence_days': _sortedRecurrenceDays,
         'recurrence_day_of_month': recurrenceDayOfMonth,
         'dest_mode': destMode,
         'dest_order': destOrder,
@@ -305,7 +317,7 @@ class _TripWizardScreenState extends State<TripWizardScreen> with WidgetsBinding
           ..addAll(dates);
       }
       recurrenceFrequency = d['recurrence_frequency'] as String? ?? recurrenceFrequency;
-      recurrenceDayOfWeek = d['recurrence_day_of_week'] as int? ?? recurrenceDayOfWeek;
+      if (d['recurrence_days'] != null || d['recurrence_day_of_week'] != null) _setRecurrenceDays(d['recurrence_days'], d['recurrence_day_of_week']);
       recurrenceDayOfMonth = d['recurrence_day_of_month'] as int? ?? recurrenceDayOfMonth;
       destMode = d['dest_mode'] as String? ?? destMode;
       destOrder = d['dest_order'] as String? ?? destOrder;
@@ -395,7 +407,7 @@ class _TripWizardScreenState extends State<TripWizardScreen> with WidgetsBinding
       status = data['status'] as String? ?? 'active';
       scheduleType = data['schedule_type'] as String? ?? 'daily';
       recurrenceFrequency = data['recurrence_frequency'] as String? ?? 'weekly';
-      recurrenceDayOfWeek = data['recurrence_day_of_week'] as int? ?? 0;
+      _setRecurrenceDays(data['recurrence_days'], data['recurrence_day_of_week']);
       recurrenceDayOfMonth = data['recurrence_day_of_month'] as int? ?? 1;
       destMode = data['dest_mode'] as String? ?? 'makkah_madinah';
       destOrder = data['dest_order'] as String? ?? 'makkah_first';
@@ -675,7 +687,10 @@ class _TripWizardScreenState extends State<TripWizardScreen> with WidgetsBinding
       'departure_times': _hhmmList(goTimes),
       if (context.read<AppState>().companyIsSaudi) 'return_times': _hhmmList(backTimes),
       if (scheduleType == 'recurring') 'recurrence_frequency': recurrenceFrequency,
-      if (scheduleType == 'recurring' && recurrenceFrequency == 'weekly') 'recurrence_day_of_week': recurrenceDayOfWeek,
+      if (scheduleType == 'recurring' && recurrenceFrequency == 'weekly') ...{
+        'recurrence_day_of_week': _sortedRecurrenceDays.first,
+        'recurrence_days': _sortedRecurrenceDays,
+      },
       if (scheduleType == 'recurring' && recurrenceFrequency == 'monthly') 'recurrence_day_of_month': recurrenceDayOfMonth,
       if (scheduleType == 'one_time')
         'trip_dates': specificDates
@@ -1826,10 +1841,17 @@ class _TripWizardScreenState extends State<TripWizardScreen> with WidgetsBinding
               runSpacing: 8,
               children: [
                 for (var i = 0; i < _weekdayKeys.length; i++)
-                  ChoiceChip(
+                  FilterChip(
                     label: Text(t(_weekdayKeys[i])),
-                    selected: recurrenceDayOfWeek == i,
-                    onSelected: (_) => setState(() => recurrenceDayOfWeek = i),
+                    selected: recurrenceDays.contains(i),
+                    // at least one day stays selected
+                    onSelected: (on) => setState(() {
+                      if (on) {
+                        recurrenceDays.add(i);
+                      } else if (recurrenceDays.length > 1) {
+                        recurrenceDays.remove(i);
+                      }
+                    }),
                   ),
               ],
             ),
