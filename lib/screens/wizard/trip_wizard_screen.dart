@@ -76,6 +76,8 @@ class _TripWizardScreenState extends State<TripWizardScreen> with WidgetsBinding
   final List<DateTime?> specificDates = [null];
   // Bus departure time(s) from the departure city, and from Makkah for the return-only price.
   final List<TimeOfDay?> goTimes = [null];
+  // day-times-20261206: weekday (0 = الأحد) → its own bus departure time (e.g. الخميس بعد العصر).
+  final Map<int, TimeOfDay> dayTimes = {};
   final List<TimeOfDay?> backTimes = [null];
   String recurrenceFrequency = 'weekly';
   // multi-weekday-20261206: a weekly trip can run on several weekdays (0 = الأحد).
@@ -232,6 +234,7 @@ class _TripWizardScreenState extends State<TripWizardScreen> with WidgetsBinding
         'schedule_type': scheduleType,
         'specific_dates': specificDates.map((d) => d?.toIso8601String()).toList(),
         'go_times': _hhmmList(goTimes),
+        'day_times': {for (final e in dayTimes.entries) '${e.key}': _hhmm(e.value)},
         'back_times': _hhmmList(backTimes),
         'recurrence_frequency': recurrenceFrequency,
         'recurrence_days': _sortedRecurrenceDays,
@@ -324,6 +327,7 @@ class _TripWizardScreenState extends State<TripWizardScreen> with WidgetsBinding
       madinahStay = d['madinah_stay'] as String? ?? madinahStay;
       busType = d['bus_type'] as String? ?? busType;
       _setTimes(goTimes, d['go_times']);
+      _setDayTimes(d['day_times']);
       _setTimes(backTimes, d['back_times']);
       durationCtrl.text = s('duration');
       makkahDaysCtrl.text = s('makkah_days');
@@ -415,6 +419,7 @@ class _TripWizardScreenState extends State<TripWizardScreen> with WidgetsBinding
       final bt = data['bus_type']?.toString();
       busType = const ['6', '8', '10', '14', '32', '49'].contains(bt) ? bt : null;
       _setTimes(goTimes, data['departure_times']);
+      _setDayTimes(data['day_departure_times']);
       _setTimes(backTimes, data['return_times']);
       durationCtrl.text = '${data['duration_days'] ?? ''}';
       makkahDaysCtrl.text = '${data['makkah_days'] ?? ''}';
@@ -685,6 +690,12 @@ class _TripWizardScreenState extends State<TripWizardScreen> with WidgetsBinding
       'bus_type': busType,
       'times_sent': 1,
       'departure_times': _hhmmList(goTimes),
+      'day_times_sent': 1,
+      if (_dayTimesAllowed)
+        'day_departure_times': {
+          for (final e in dayTimes.entries)
+            if (_runDays.contains(e.key)) '${e.key}': [_hhmm(e.value)],
+        },
       if (context.read<AppState>().companyIsSaudi) 'return_times': _hhmmList(backTimes),
       if (scheduleType == 'recurring') 'recurrence_frequency': recurrenceFrequency,
       if (scheduleType == 'recurring' && recurrenceFrequency == 'weekly') ...{
@@ -957,6 +968,7 @@ class _TripWizardScreenState extends State<TripWizardScreen> with WidgetsBinding
         if (scheduleType == 'one_time') _specificDatesSection(),
         if (scheduleType == 'recurring') _recurringScheduleSection(),
         _timesSection(goTimes, t('departure_times_label'), t('departure_times_hint')),
+        if (_dayTimesAllowed) _dayTimesSection(),
         const SizedBox(height: 14),
         Text(t('destination_label'), style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
         const SizedBox(height: 8),
@@ -1718,6 +1730,88 @@ class _TripWizardScreenState extends State<TripWizardScreen> with WidgetsBinding
 
   static List<String> _hhmmList(List<TimeOfDay?> list) =>
       (list.whereType<TimeOfDay>().map(_hhmm).toSet().toList()..sort());
+
+  // ── day-times-20261206: a different departure time for one weekday ──
+  bool get _dayTimesAllowed =>
+      scheduleType == 'daily' || (scheduleType == 'recurring' && recurrenceFrequency == 'weekly');
+
+  /// Weekdays the trip runs on (0 = الأحد).
+  List<int> get _runDays => scheduleType == 'daily' ? const [0, 1, 2, 3, 4, 5, 6] : _sortedRecurrenceDays;
+
+  void _setDayTimes(dynamic raw) {
+    dayTimes.clear();
+    if (raw is! Map) return;
+    raw.forEach((k, v) {
+      final dow = int.tryParse('$k');
+      final first = v is List ? (v.isEmpty ? null : v.first) : v;
+      final m = RegExp(r'^(\d{1,2}):(\d{2})').firstMatch('${first ?? ''}');
+      if (dow != null && dow >= 0 && dow <= 6 && m != null) {
+        dayTimes[dow] = TimeOfDay(hour: int.parse(m.group(1)!), minute: int.parse(m.group(2)!));
+      }
+    });
+  }
+
+  Future<void> _addDayTime() async {
+    final free = _runDays.where((d) => !dayTimes.containsKey(d)).toList();
+    if (free.isEmpty) return;
+    final day = await showModalBottomSheet<int>(
+      context: context,
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(14),
+              child: Text(t('day_time_pick_day'), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+            ),
+            for (final d in free)
+              ListTile(title: Text(t(_weekdayKeys[d])), onTap: () => Navigator.pop(ctx, d)),
+          ],
+        ),
+      ),
+    );
+    if (day == null || !mounted) return;
+    final picked = await showTimePicker(context: context, initialTime: const TimeOfDay(hour: 15, minute: 30));
+    if (picked != null) setState(() => dayTimes[day] = picked);
+  }
+
+  Widget _dayTimesSection() {
+    final shown = dayTimes.entries.where((e) => _runDays.contains(e.key)).toList()..sort((a, b) => a.key.compareTo(b.key));
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(t('day_time_hint'), style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              for (final e in shown)
+                InputChip(
+                  avatar: const Icon(Icons.event_available, size: 18),
+                  label: Text('${t(_weekdayKeys[e.key])} — ${e.value.format(context)}',
+                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+                  onPressed: () async {
+                    final picked = await showTimePicker(context: context, initialTime: e.value);
+                    if (picked != null) setState(() => dayTimes[e.key] = picked);
+                  },
+                  onDeleted: () => setState(() => dayTimes.remove(e.key)),
+                ),
+              if (_runDays.any((d) => !dayTimes.containsKey(d)))
+                ActionChip(
+                  avatar: const Icon(Icons.more_time, size: 18),
+                  label: Text(t('day_time_add')),
+                  onPressed: _addDayTime,
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
 
   void _setTimes(List<TimeOfDay?> target, dynamic raw) {
     final parsed = <TimeOfDay?>[];

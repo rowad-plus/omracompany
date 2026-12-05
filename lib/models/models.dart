@@ -430,6 +430,15 @@ class ApiTrip {
   final String? departureTime;
   /// Bus departure time(s) "HH:MM" — one per trip once the server splits multi-time trips.
   final List<String> departureTimes;
+  /// day-times-20261206: weekday (0 = الأحد) → that day's own bus times.
+  final Map<int, List<String>> dayDepartureTimes;
+
+  /// Bus times on a 'Y-m-d' date: the day's own times when set, else [departureTimes].
+  List<String> departureTimesOn(String ymd) {
+    final d = DateTime.tryParse(ymd);
+    if (d == null) return departureTimes;
+    return dayDepartureTimes[d.weekday % 7] ?? departureTimes;
+  }
   final String? nextDate;
   final List<Map<String, dynamic>> buses;
   final List<Map<String, dynamic>> supervisors;
@@ -465,6 +474,7 @@ class ApiTrip {
     this.flightNoReturn,
     this.departureTime,
     this.departureTimes = const [],
+    this.dayDepartureTimes = const {},
     this.nextDate,
     this.buses = const [],
     this.supervisors = const [],
@@ -502,6 +512,12 @@ class ApiTrip {
         flightNoReturn: j['flight_no_return'] as String?,
         departureTime: j['departure_time'] as String?,
         departureTimes: (j['departure_times'] as List<dynamic>? ?? const []).map((e) => '$e').toList(),
+        dayDepartureTimes: {
+          if (j['day_departure_times'] is Map)
+            for (final e in (j['day_departure_times'] as Map).entries)
+              if (int.tryParse('${e.key}') != null && e.value is List && (e.value as List).isNotEmpty)
+                int.parse('${e.key}'): (e.value as List).map((x) => '$x').toList(),
+        },
         nextDate: j['next_date'] as String?,
         buses: (j['buses'] as List<dynamic>? ?? []).cast<Map<String, dynamic>>(),
         supervisors: (j['supervisors'] as List<dynamic>? ?? []).cast<Map<String, dynamic>>(),

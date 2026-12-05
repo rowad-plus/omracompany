@@ -1757,6 +1757,25 @@ class AppStrings {
       AppLanguage.id: 'Disimpan jika harga pulang diisi — bisa lebih dari satu jam.',
       AppLanguage.ms: 'Disimpan jika harga pulang diisi — boleh lebih daripada satu waktu.',
     },
+    'day_time_add': {
+      AppLanguage.ar: 'موعد مختلف ليوم معين', AppLanguage.en: 'Different time for a day', AppLanguage.fr: 'Horaire différent pour un jour',
+      AppLanguage.tr: 'Bir gün için farklı saat', AppLanguage.ur: 'کسی دن کا الگ وقت',
+      AppLanguage.id: 'Jam berbeda untuk satu hari', AppLanguage.ms: 'Waktu berbeza untuk satu hari',
+    },
+    'day_time_hint': {
+      AppLanguage.ar: 'مثال: الخميس بعد العصر، وباقي الأيام على الموعد الأساسي فوق.',
+      AppLanguage.en: 'E.g. Thursday after Asr, every other day at the main time above.',
+      AppLanguage.fr: 'Ex. : jeudi après Asr, les autres jours à l’horaire principal.',
+      AppLanguage.tr: 'Örn. perşembe ikindiden sonra, diğer günler yukarıdaki ana saatte.',
+      AppLanguage.ur: 'مثال: جمعرات عصر کے بعد، باقی دن اوپر والے وقت پر۔',
+      AppLanguage.id: 'Mis. Kamis setelah Asar, hari lain pada jam utama di atas.',
+      AppLanguage.ms: 'Cth. Khamis selepas Asar, hari lain pada waktu utama di atas.',
+    },
+    'day_time_pick_day': {
+      AppLanguage.ar: 'اختر اليوم', AppLanguage.en: 'Choose the day', AppLanguage.fr: 'Choisissez le jour',
+      AppLanguage.tr: 'Günü seçin', AppLanguage.ur: 'دن منتخب کریں',
+      AppLanguage.id: 'Pilih hari', AppLanguage.ms: 'Pilih hari',
+    },
     'action_add_time': {
       AppLanguage.ar: 'إضافة موعد', AppLanguage.en: 'Add time', AppLanguage.fr: 'Ajouter un horaire',
       AppLanguage.tr: 'Saat ekle', AppLanguage.ur: 'وقت شامل کریں',

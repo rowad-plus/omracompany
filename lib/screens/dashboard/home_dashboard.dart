@@ -348,7 +348,7 @@ class _HomeDashboardState extends State<HomeDashboard> {
                                 leading: InitialsAvatar(initials: '🌙', size: 32, imageUrl: trip.thumbnail),
                                 title: trip.title,
                                 subtitle:
-                                    '${departureDayLabel(context, d.date)}${trip.departureTimes.isEmpty ? '' : ' ⏰ ${busTimesLabel(context, trip.departureTimes)}'} — ${d.bookings} ${t('unit_booking')} · ${d.persons} ${t('unit_person')}',
+                                    '${departureDayLabel(context, d.date)}${trip.departureTimesOn(d.date).isEmpty ? '' : ' ⏰ ${busTimesLabel(context, trip.departureTimesOn(d.date))}'} — ${d.bookings} ${t('unit_booking')} · ${d.persons} ${t('unit_person')}',
                                 trailing: _dayPill(d.date, t),
                                 onTap: () => Navigator.of(context).push(
                                   MaterialPageRoute(builder: (_) => TripBookingsScreen(trip: trip, day: d.date)),
