@@ -722,6 +722,30 @@ class AppState extends ChangeNotifier {
     }
   }
 
+  /// booking-ticket-20261209: ticket + office form → Map, or an error message (String).
+  Future<Object> fetchTicket(int id) async {
+    try {
+      final res = await _api.get('/bookings/$id/ticket');
+      return (res as Map).cast<String, dynamic>();
+    } on ApiException catch (e) {
+      return e.message;
+    } catch (_) {
+      return t('ticket_load_failed');
+    }
+  }
+
+  /// booking-ticket-20261209: office edit → {message, changed, ticket, form} or an error message.
+  Future<Object> updateTicket(int id, Map<String, dynamic> body) async {
+    try {
+      final res = await _api.patch('/bookings/$id/ticket', body);
+      return (res as Map).cast<String, dynamic>();
+    } on ApiException catch (e) {
+      return e.message;
+    } catch (_) {
+      return t('activity_save_failed');
+    }
+  }
+
   /// office-commission-20261204: the pilgrim says the booking was made with us → approve | reject.
   Future<String?> decideOfficeCheck(int id, String decision) async {
     try {

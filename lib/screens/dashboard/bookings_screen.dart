@@ -6,6 +6,7 @@ import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/departure_point_sheet.dart';
 import '../../widgets/shared_widgets.dart';
+import 'ticket_edit_screen.dart';
 
 /// شاشة الحجوزات: تعرض البرامج أولًا، وجوه كل برنامج تظهر المعتمرين
 /// الحاجزين فيه مع إمكانية تسكين الفندق/الغرفة/الباص وتسجيل الحضور.
@@ -1137,6 +1138,24 @@ class _BookingDetailSheetState extends State<_BookingDetailSheet> {
                     label: Text(t('action_mark_remaining_paid')),
                   ),
                 ],
+              ],
+
+              // ── booking-ticket-20261209: «التذكرة — عرض وتعديل» ──
+              if (!busy && status != 'cancelled' && status != 'rejected') ...[
+                const SizedBox(height: 14),
+                OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(46)),
+                  onPressed: () async {
+                    final changed = await Navigator.of(context).push<bool>(
+                        MaterialPageRoute(builder: (_) => TicketEditScreen(bookingId: b['id'] as int)));
+                    if (changed == true) {
+                      await state.fetchBookings();
+                      if (context.mounted) Navigator.of(context).pop();
+                    }
+                  },
+                  icon: const Icon(Icons.confirmation_number_outlined, size: 18),
+                  label: Text(t('ticket_edit_btn')),
+                ),
               ],
 
               // ── office-commission-20261204: the pilgrim says the booking was made with us ──
