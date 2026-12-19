@@ -16,6 +16,7 @@ import 'screens/wallet/wallet_screen.dart';
 import 'services/force_update.dart';
 import 'services/live_updates.dart';
 import 'services/push_service.dart';
+import 'services/chat_backend.dart';
 
 /// مفتاح الـ Navigator عشان نفتح شاشة الإشعارات لما المستخدم يدوس على
 /// إشعار وصل للهاتف (من خارج شجرة الـ widgets).
@@ -112,6 +113,13 @@ class _AuthGateState extends State<AuthGate> {
     final state = context.read<AppState>();
     if (!state.isLoggedIn) return;
     final type = '${data?['type'] ?? ''}';
+    // ticket-chat-20261219: a customer's chat message opens that conversation
+    final chatBooking = int.tryParse('${data?['booking_id'] ?? ''}');
+    final navCtx = navigatorKey.currentContext;
+    if (type == 'chat' && chatBooking != null && navCtx != null) {
+      openOfficeChat(navCtx, chatBooking);
+      return;
+    }
     final ticketId = int.tryParse('${data?['ticket_id'] ?? ''}');
     final Widget screen = type.startsWith('ticket.') && ticketId != null
         ? TicketDetailScreen(ticketId: ticketId)

@@ -7,6 +7,7 @@ import '../../services/location_service.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
 import 'register_screen.dart';
+import 'forgot_password_screen.dart';
 
 enum _LoginMode { email, phone }
 
@@ -186,7 +187,25 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 22),
+                  // ticket-chat-20261219: «نسيت كلمة المرور» (WhatsApp code)
+                  Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: TextButton(
+                      onPressed: () async {
+                        final phone = phoneCtrl.text.trim();
+                        final newPass = await Navigator.of(context).push<String>(MaterialPageRoute(
+                            builder: (_) => ForgotPasswordScreen(initialPhone: phone.isEmpty ? '' : '$countryCode$phone')));
+                        if (newPass != null && mounted) {
+                          setState(() {
+                            mode = _LoginMode.phone;
+                            passwordCtrl.text = newPass;
+                          });
+                        }
+                      },
+                      child: const Text('نسيت كلمة المرور؟'),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
                   ElevatedButton(
                     onPressed: loading ? null : _submit,
                     child: loading

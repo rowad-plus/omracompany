@@ -9,13 +9,13 @@
 		<string>remote-notification</string>
 	</array>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>لتسجيل الصوت عند تصوير فيديو لإرفاقه.</string>
+	<string>لتسجيل رسائل صوتية ترسلها للمعتمر في المحادثة، وتسجيل الصوت عند تصوير فيديو لإرفاقه.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>لاختيار صورة من الصور وإرفاقها (مثل صورة الملف الشخصي أو المستندات).</string>
 	<key>NSCameraUsageDescription</key>
-	<string>لالتقاط صورة وإرفاقها (مثل صورة الملف الشخصي أو المستندات).</string>
+	<string>لمسح رمز QR في تذكرة المعتمر عند الباص، والتقاط صورة وإرفاقها (مثل صورة الملف الشخصي أو المستندات).</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>لتحديد نقطة تجمّع المعتمرين على الخريطة من موقعك الحالي.</string>
+	<string>لتحديد نقطة تجمّع المعتمرين على الخريطة من موقعك الحالي، ولإرسال موقعك للمعتمر في المحادثة.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>

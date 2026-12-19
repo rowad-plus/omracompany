@@ -5,6 +5,8 @@ import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/shared_widgets.dart';
 import '../notifications/notifications_screen.dart';
+import '../scan/scan_screen.dart';
+import '../../services/chat_backend.dart';
 import 'bookings_screen.dart';
 import '../trips/trip_detail_screen.dart';
 import '../wizard/trip_wizard_screen.dart';
@@ -215,6 +217,13 @@ class _HomeDashboardState extends State<HomeDashboard> {
                     ],
                   ),
                 ),
+                // ticket-chat-20261219: scan the pilgrim's ticket + customer chats
+                IconButton(
+                  tooltip: 'مسح تذكرة',
+                  icon: const Icon(Icons.qr_code_scanner),
+                  onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ScanTicketScreen())),
+                ),
+                const OfficeChatButton(),
                 Stack(
                   clipBehavior: Clip.none,
                   children: [

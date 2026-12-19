@@ -143,6 +143,7 @@ class ApiClient {
     final request = http.MultipartRequest('POST', _uri(path));
     request.headers['Accept'] = 'application/json';
     if (_token != null) request.headers['Authorization'] = 'Bearer $_token';
+    if (companyId != null) request.headers['X-Company-Id'] = '$companyId'; // ticket-chat-20261219
     if (method != null) request.fields['_method'] = method;
 
     final flat = <String, String>{};

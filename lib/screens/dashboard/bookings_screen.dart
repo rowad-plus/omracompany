@@ -7,6 +7,7 @@ import '../../theme/app_theme.dart';
 import '../../widgets/departure_point_sheet.dart';
 import '../../widgets/shared_widgets.dart';
 import 'ticket_edit_screen.dart';
+import '../../services/chat_backend.dart';
 
 /// شاشة الحجوزات: تعرض البرامج أولًا، وجوه كل برنامج تظهر المعتمرين
 /// الحاجزين فيه مع إمكانية تسكين الفندق/الغرفة/الباص وتسجيل الحضور.
@@ -1155,6 +1156,17 @@ class _BookingDetailSheetState extends State<_BookingDetailSheet> {
                   },
                   icon: const Icon(Icons.confirmation_number_outlined, size: 18),
                   label: Text(t('ticket_edit_btn')),
+                ),
+              ],
+
+              // ── ticket-chat-20261219: WhatsApp-style chat with the pilgrim ──
+              if (!busy) ...[
+                const SizedBox(height: 10),
+                OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(46), foregroundColor: const Color(0xFF008069)),
+                  onPressed: () => openOfficeChat(context, b['id'] as int),
+                  icon: const Icon(Icons.chat_outlined, size: 18),
+                  label: const Text('محادثة العميل'),
                 ),
               ],
 

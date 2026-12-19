@@ -4,6 +4,7 @@ import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/shared_widgets.dart';
 import 'attendance_screen.dart';
+import '../scan/scan_screen.dart';
 
 class BusSupervisorHome extends StatefulWidget {
   const BusSupervisorHome({super.key});
@@ -45,6 +46,17 @@ class _BusSupervisorHomeState extends State<BusSupervisorHome> {
                 Text('${t('greeting_hello')}، ${state.accountName}', style: const TextStyle(fontSize: 19, fontWeight: FontWeight.bold)),
                 const SizedBox(height: 2),
                 Text(t('bs_home_subtitle'), style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                // ticket-chat-20261219: scan the pilgrim's ticket at the bus door
+                const SizedBox(height: 12),
+                SizedBox(
+                  width: double.infinity,
+                  height: 56,
+                  child: ElevatedButton.icon(
+                    onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ScanTicketScreen())),
+                    icon: const Icon(Icons.qr_code_scanner, size: 26),
+                    label: const Text('مسح تذكرة المعتمر', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+                  ),
+                ),
               ],
             ),
           ),
