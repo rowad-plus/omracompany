@@ -72,7 +72,7 @@ class _TravelersScreenState extends State<TravelersScreen> {
                           for (var i = 0; i < filtered.length; i++) ...[
                             if (i > 0) const Divider(height: 25),
                             InkWell(
-                              borderRadius: BorderRadius.circular(10),
+                              borderRadius: BorderRadius.circular(12),
                               onTap: () => showAddTravelerSheet(context, customer: filtered[i]),
                               child: InfoRow(
                                 leading: InitialsAvatar(initials: filtered[i].name.isNotEmpty ? filtered[i].name.substring(0, 1) : '؟'),
@@ -186,7 +186,7 @@ class _AddTravelerSheetState extends State<_AddTravelerSheet> {
               children: [
                 Center(
                   child: Container(width: 36, height: 4, margin: const EdgeInsets.only(bottom: 14),
-                      decoration: BoxDecoration(color: AppColors.border, borderRadius: BorderRadius.circular(10))),
+                      decoration: BoxDecoration(color: AppColors.border, borderRadius: BorderRadius.circular(12))),
                 ),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,

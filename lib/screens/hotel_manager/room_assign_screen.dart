@@ -327,7 +327,7 @@ class _RoomDetailsSheetState extends State<_RoomDetailsSheet> {
             const SizedBox(height: 14),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-              decoration: BoxDecoration(color: AppColors.surface2, borderRadius: BorderRadius.circular(10)),
+              decoration: BoxDecoration(color: AppColors.surface2, borderRadius: BorderRadius.circular(12)),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -425,7 +425,7 @@ class _BusBar extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text('$people ${t('hm_pilgrims')}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
                 Text('$housed ${t('hm_housed')} · ${people - housed} ${t('hm_waiting')}',
-                    style: TextStyle(fontSize: 10.5, color: done ? AppColors.success : AppColors.textSecondary)),
+                    style: TextStyle(fontSize: 11, color: done ? AppColors.success : AppColors.textSecondary)),
               ],
             ),
           ),
@@ -471,7 +471,7 @@ class _RoomCard extends StatelessWidget {
     return AppCard(
       margin: const EdgeInsets.only(bottom: 10),
       child: InkWell(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(12),
         onTap: onTap,
         child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

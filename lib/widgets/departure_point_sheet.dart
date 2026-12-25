@@ -197,7 +197,7 @@ class _DeparturePointSheetState extends State<DeparturePointSheet> {
 
   BoxDecoration get _floating => BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(12),
         boxShadow: const [BoxShadow(color: Color(0x33000000), blurRadius: 6, offset: Offset(0, 2))],
       );
 

@@ -17,9 +17,9 @@ class SubscriptionScreen extends StatefulWidget {
 }
 
 class _SubscriptionScreenState extends State<SubscriptionScreen> {
-  static const _gold = Color(0xFFB8892F);
-  static const _goldSoft = Color(0xFFFBF5E8);
-  static const _goldLine = Color(0xFFEEDDB8);
+  static const _gold = AppColors.primary;
+  static const _goldSoft = AppColors.primaryLight;
+  static const _goldLine = Color(0xFFE8DCC0);
 
   Map<String, dynamic>? data;
   String? error;
@@ -152,28 +152,28 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
           padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(18),
-            gradient: const LinearGradient(colors: [Color(0xFFB78B32), Color(0xFFE6C66F)]),
+            color: AppColors.primary,
           ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
-              const Icon(Icons.workspace_premium, color: Color(0xFF1A1408)),
+              const Icon(Icons.workspace_premium, color: Colors.white),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(plan?['name'] as String? ?? t('sub_title'),
-                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: Color(0xFF1A1408))),
+                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: Colors.white)),
               ),
               if (featured)
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(color: const Color(0xFF1A1408), borderRadius: BorderRadius.circular(20)),
+                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20)),
                   child: Text('★ ${t('sub_featured_now')}',
-                      style: const TextStyle(color: Color(0xFFEFD47D), fontSize: 11.5, fontWeight: FontWeight.w800)),
+                      style: const TextStyle(color: AppColors.primary, fontSize: 11.5, fontWeight: FontWeight.w800)),
                 ),
             ]),
             if ((plan?['description'] as String?)?.isNotEmpty ?? false) ...[
               const SizedBox(height: 8),
               Text(plan!['description'] as String,
-                  style: const TextStyle(color: Color(0xFF2A2210), height: 1.6, fontSize: 13)),
+                  style: const TextStyle(color: Colors.white, height: 1.6, fontSize: 13)),
             ],
           ]),
         ),
@@ -222,7 +222,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
               color: AppColors.surface,
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(12),
               border: Border.all(color: AppColors.border),
             ),
             child: Column(children: [
@@ -249,9 +249,9 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                 padding: const EdgeInsets.all(12),
                 margin: const EdgeInsets.only(bottom: 12),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFFFBEB),
+                  color: AppColors.accentLight,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFFFDE68A)),
+                  border: Border.all(color: const Color(0xFFE8C08A)),
                 ),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(t('sub_how_to_pay'), style: const TextStyle(fontWeight: FontWeight.w800)),
@@ -331,7 +331,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(14)),
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(12)),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Icon(icon, color: color),
         const SizedBox(width: 10),
@@ -356,7 +356,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: selected ? _goldSoft : AppColors.surface,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(12),
           border: Border.all(color: selected ? _gold : _goldLine, width: selected ? 2 : 1),
         ),
         child: Row(children: [

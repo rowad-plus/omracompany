@@ -1,7 +1,7 @@
 name: rowadplus
 description: تطبيق رواد بلس لإدارة برامج العمرة والحج
 publish_to: 'none'
-version: 1.0.30+31
+version: 1.0.31+32
 
 environment:
   sdk: '>=3.3.0 <4.0.0'
@@ -42,3 +42,11 @@ flutter:
   uses-material-design: true
   assets:
     - assets/images/
+  fonts:
+    - family: IBMPlexSansArabic
+      fonts:
+        - asset: assets/fonts/IBMPlexSansArabic-Regular.ttf
+        - asset: assets/fonts/IBMPlexSansArabic-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/IBMPlexSansArabic-Bold.ttf
+          weight: 700

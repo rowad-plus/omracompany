@@ -144,7 +144,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   if (error != null) ...[
                     Container(
                       padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(color: AppColors.dangerLight, borderRadius: BorderRadius.circular(10)),
+                      decoration: BoxDecoration(color: AppColors.dangerLight, borderRadius: BorderRadius.circular(12)),
                       child: Text(error!, style: const TextStyle(fontSize: 12.5, color: AppColors.danger)),
                     ),
                     const SizedBox(height: 14),

@@ -790,7 +790,7 @@ class _TripWizardScreenState extends State<TripWizardScreen> with WidgetsBinding
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       ClipRRect(
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(12),
                         child: LinearProgressIndicator(
                           value: (step + 1) / stepTitleKeys.length,
                           minHeight: 5,
@@ -810,7 +810,7 @@ class _TripWizardScreenState extends State<TripWizardScreen> with WidgetsBinding
                     padding: const EdgeInsets.fromLTRB(18, 6, 18, 0),
                     child: Container(
                       padding: const EdgeInsets.fromLTRB(12, 4, 4, 4),
-                      decoration: BoxDecoration(color: AppColors.surface2, borderRadius: BorderRadius.circular(10)),
+                      decoration: BoxDecoration(color: AppColors.surface2, borderRadius: BorderRadius.circular(12)),
                       child: Row(
                         children: [
                           const Icon(Icons.restore, size: 16, color: AppColors.primary),
@@ -828,7 +828,7 @@ class _TripWizardScreenState extends State<TripWizardScreen> with WidgetsBinding
                       width: double.infinity,
                       padding: const EdgeInsets.all(10),
                       margin: const EdgeInsets.only(top: 6),
-                      decoration: BoxDecoration(color: AppColors.dangerLight, borderRadius: BorderRadius.circular(10)),
+                      decoration: BoxDecoration(color: AppColors.dangerLight, borderRadius: BorderRadius.circular(12)),
                       child: Text(error!, style: const TextStyle(fontSize: 12, color: AppColors.danger)),
                     ),
                   ),
@@ -1192,7 +1192,7 @@ class _TripWizardScreenState extends State<TripWizardScreen> with WidgetsBinding
                         decoration: InputDecoration(
                           labelText: t('field_price_paid'),
                           filled: familyPrices[i].auto,
-                          fillColor: const Color(0xFFFFFBEB),
+                          fillColor: AppColors.accentLight,
                         ),
                         onChanged: (_) {
                           familyPrices[i].auto = false;
@@ -1213,7 +1213,7 @@ class _TripWizardScreenState extends State<TripWizardScreen> with WidgetsBinding
                   Padding(
                     padding: const EdgeInsets.only(top: 4),
                     child: Text(t('family_auto_hint'),
-                        style: const TextStyle(fontSize: 11.5, color: Color(0xFFB45309))),
+                        style: const TextStyle(fontSize: 11.5, color: AppColors.accent)),
                   ),
                 _familyRowHint(familyPrices[i]),
               ],
@@ -1263,7 +1263,7 @@ class _TripWizardScreenState extends State<TripWizardScreen> with WidgetsBinding
           return Container(
             margin: const EdgeInsets.only(top: 10),
             padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.08), borderRadius: BorderRadius.circular(10)),
+            decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.08), borderRadius: BorderRadius.circular(12)),
             child: Text(
               [
                 if (ep > 0) t('extension_example_person').replaceAll('{p}', f(ep)).replaceAll('{t}', f(ep * 3)),
@@ -1609,7 +1609,7 @@ class _TripWizardScreenState extends State<TripWizardScreen> with WidgetsBinding
                       width: 84,
                       height: 84,
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(12),
                         border: Border.all(color: AppColors.border),
                         color: existingImages[i]['media_type'] == 'video' ? Colors.black : null,
                         image: existingImages[i]['media_type'] == 'video'
@@ -1649,7 +1649,7 @@ class _TripWizardScreenState extends State<TripWizardScreen> with WidgetsBinding
                         height: 84,
                         decoration: BoxDecoration(
                           color: Colors.black,
-                          borderRadius: BorderRadius.circular(10),
+                          borderRadius: BorderRadius.circular(12),
                         ),
                         child: const Icon(Icons.play_circle_fill, color: Colors.white, size: 32),
                       )
@@ -1660,7 +1660,7 @@ class _TripWizardScreenState extends State<TripWizardScreen> with WidgetsBinding
                         width: 84,
                         height: 84,
                         decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(10),
+                          borderRadius: BorderRadius.circular(12),
                           border: Border.all(color: AppColors.border),
                           image: snap.hasData ? DecorationImage(image: MemoryImage(snap.data!), fit: BoxFit.cover) : null,
                         ),

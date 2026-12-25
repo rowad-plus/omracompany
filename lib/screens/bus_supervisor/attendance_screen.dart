@@ -97,6 +97,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
                               Text(bookingName(b), style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w500)),
                               Text(bookingDetails(b, t('unit_seat')),
                                   style: const TextStyle(fontSize: 11, color: AppColors.textMuted)),
+                              payBadge(b),
                             ],
                           ),
                         ),
@@ -133,7 +134,7 @@ class _AttendanceToggle extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(3),
-      decoration: BoxDecoration(color: AppColors.surface2, borderRadius: BorderRadius.circular(10)),
+      decoration: BoxDecoration(color: AppColors.surface2, borderRadius: BorderRadius.circular(12)),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [

@@ -52,7 +52,7 @@ class _BranchesScreenState extends State<BranchesScreen> {
                           for (var i = 0; i < branches.length; i++) ...[
                             if (i > 0) const Divider(height: 25),
                             InkWell(
-                              borderRadius: BorderRadius.circular(10),
+                              borderRadius: BorderRadius.circular(12),
                               onTap: () => _showBranchSheet(context, branch: branches[i]),
                               child: Row(
                                 children: [
@@ -210,7 +210,7 @@ class _BranchSheetState extends State<_BranchSheet> {
               children: [
                 Center(
                   child: Container(width: 36, height: 4, margin: const EdgeInsets.only(bottom: 14),
-                      decoration: BoxDecoration(color: AppColors.border, borderRadius: BorderRadius.circular(10))),
+                      decoration: BoxDecoration(color: AppColors.border, borderRadius: BorderRadius.circular(12))),
                 ),
                 Text(isEdit ? t('action_edit') : t('add_branch_title'), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
                 if (error != null) ...[

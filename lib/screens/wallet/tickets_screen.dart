@@ -98,7 +98,7 @@ class _TicketsScreenState extends State<TicketsScreen> {
                       child: AppCard(
                         padding: EdgeInsets.zero,
                         child: InkWell(
-                          borderRadius: BorderRadius.circular(14),
+                          borderRadius: BorderRadius.circular(12),
                           onTap: () => _openTicket(tk['id'] as int),
                           child: Padding(
                             padding: const EdgeInsets.all(14),
@@ -431,12 +431,12 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
         decoration: BoxDecoration(
           color: mine ? AppColors.primaryLight : AppColors.surface,
           border: Border.all(color: mine ? AppColors.primaryLight : AppColors.border),
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(12),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('${m['sender_name'] ?? ''} · $time', style: const TextStyle(fontSize: 10.5, color: AppColors.textMuted)),
+            Text('${m['sender_name'] ?? ''} · $time', style: const TextStyle(fontSize: 11, color: AppColors.textMuted)),
             const SizedBox(height: 4),
             Text(m['body'] ?? '', style: const TextStyle(fontSize: 13.5, height: 1.5)),
           ],

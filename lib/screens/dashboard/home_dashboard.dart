@@ -9,7 +9,9 @@ import '../scan/scan_screen.dart';
 import '../../services/chat_backend.dart';
 import 'bookings_screen.dart';
 import '../trips/trip_detail_screen.dart';
-import '../wizard/trip_wizard_screen.dart';
+import '../trips/season_prices_screen.dart';
+import '../trips/trip_needs_screen.dart';
+import '../wizard/add_trip_screen.dart';
 import '../hotels/hotels_screen.dart';
 import '../transport/transport_screen.dart';
 import '../transport/leg_price_sheet.dart';
@@ -30,11 +32,28 @@ class _HomeDashboardState extends State<HomeDashboard> {
     context.read<AppState>().fetchApiTrips();
     context.read<AppState>().fetchBookings();
     _loadCommission();
+    _loadNeeds();
   }
 
   Future<void> _refreshAll() async {
     final s = context.read<AppState>();
-    await Future.wait([s.fetchDashboard(), s.fetchApiTrips(), s.fetchBookings(), _loadCommission()]);
+    await Future.wait([s.fetchDashboard(), s.fetchApiTrips(), s.fetchBookings(), _loadCommission(), _loadNeeds()]);
+  }
+
+  /// 2026-12-25: published trips with something missing (the number on «رحلات تحتاج تحديث»).
+  int _needs = 0;
+  Future<void> _loadNeeds() async {
+    final s = context.read<AppState>();
+    if (!_may(s, 'umrah.manage')) return;
+    try {
+      final n = await s.fetchTripNeeds();
+      if (mounted) setState(() => _needs = n);
+    } catch (_) {}
+  }
+
+  Future<void> _openNeeds() async {
+    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => const TripNeedsScreen()));
+    if (mounted) _refreshAll();
   }
 
   /// 2026-12-04: platform commission the office owes (wallet banner, owner only).
@@ -60,7 +79,7 @@ class _HomeDashboardState extends State<HomeDashboard> {
     return Padding(
       padding: const EdgeInsets.fromLTRB(18, 8, 18, 4),
       child: Material(
-        color: const Color(0xFFFFF7ED),
+        color: AppColors.accentLight,
         borderRadius: BorderRadius.circular(16),
         child: InkWell(
           borderRadius: BorderRadius.circular(16),
@@ -69,13 +88,13 @@ class _HomeDashboardState extends State<HomeDashboard> {
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: const Color(0xFFFDBA74)),
+              border: Border.all(color: const Color(0xFFE8C08A)),
             ),
             child: Row(children: [
               Container(
                 width: 44,
                 height: 44,
-                decoration: BoxDecoration(color: const Color(0xFFC2410C), borderRadius: BorderRadius.circular(12)),
+                decoration: BoxDecoration(color: AppColors.accent, borderRadius: BorderRadius.circular(12)),
                 child: const Icon(Icons.account_balance_wallet_outlined, color: Colors.white),
               ),
               const SizedBox(width: 12),
@@ -84,13 +103,13 @@ class _HomeDashboardState extends State<HomeDashboard> {
                   Text(t('commission_title'), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
                   const SizedBox(height: 2),
                   Text('${due.toStringAsFixed(2)} ر.س',
-                      style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: Color(0xFFC2410C))),
+                      style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: AppColors.accent)),
                   Text('$count ${t('unit_booking')}', style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
                 ]),
               ),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                decoration: BoxDecoration(color: const Color(0xFFC2410C), borderRadius: BorderRadius.circular(10)),
+                decoration: BoxDecoration(color: AppColors.accent, borderRadius: BorderRadius.circular(12)),
                 child: Text(t('commission_pay_short'),
                     style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w800)),
               ),
@@ -242,12 +261,12 @@ class _HomeDashboardState extends State<HomeDashboard> {
                         right: 8,
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-                          decoration: BoxDecoration(color: AppColors.danger, borderRadius: BorderRadius.circular(10)),
+                          decoration: BoxDecoration(color: AppColors.danger, borderRadius: BorderRadius.circular(12)),
                           constraints: const BoxConstraints(minWidth: 16),
                           child: Text(
                             state.unreadNotificationsCount > 9 ? '9+' : '${state.unreadNotificationsCount}',
                             textAlign: TextAlign.center,
-                            style: const TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.bold),
+                            style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
                           ),
                         ),
                       ),
@@ -287,13 +306,37 @@ class _HomeDashboardState extends State<HomeDashboard> {
                 if (_may(state, 'umrah.manage'))
                   ElevatedButton.icon(
                     onPressed: () async {
-                      await Navigator.of(context).push(MaterialPageRoute(builder: (_) => const TripWizardScreen()));
+                      await Navigator.of(context).push(MaterialPageRoute(builder: (_) => const TripFormGate()));
                       if (context.mounted) _refreshAll();
                     },
                     icon: const Icon(Icons.add_circle_outline),
                     label: Text(t('action_add_new_trip')),
                     style: ElevatedButton.styleFrom(minimumSize: const Size.fromHeight(50)),
                   ),
+                // 2026-12-25: what is missing in the published trips, every office.
+                if (state.officeTools && _may(state, 'umrah.manage')) ...[
+                  const SizedBox(height: 10),
+                  OutlinedButton(
+                    onPressed: _openNeeds,
+                    style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+                    child: Row(mainAxisAlignment: MainAxisAlignment.center, mainAxisSize: MainAxisSize.min, children: [
+                      const Icon(Icons.fact_check_outlined, size: 18),
+                      const SizedBox(width: 8),
+                      Flexible(child: Text(t('action_trip_needs'))),
+                      if (_needs > 0) ...[
+                        const SizedBox(width: 8),
+                        Container(
+                          constraints: const BoxConstraints(minWidth: 24),
+                          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1),
+                          decoration: BoxDecoration(color: AppColors.danger, borderRadius: BorderRadius.circular(12)),
+                          child: Text('$_needs',
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold)),
+                        ),
+                      ],
+                    ]),
+                  ),
+                ],
                 if (_may(state, 'hotels.manage')) ...[
                   const SizedBox(height: 10),
                   OutlinedButton.icon(
@@ -317,6 +360,16 @@ class _HomeDashboardState extends State<HomeDashboard> {
                     },
                     icon: const Icon(Icons.directions_bus_outlined),
                     label: Text(t('action_add_bus_home')),
+                    style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+                  ),
+                ],
+                // 2026-12-25: Ramadan prices by period (Saudi offices only).
+                if (state.officeTools && state.companyIsSaudi && _may(state, 'umrah.manage')) ...[
+                  const SizedBox(height: 10),
+                  OutlinedButton.icon(
+                    onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SeasonPricesScreen())),
+                    icon: const Icon(Icons.nightlight_outlined),
+                    label: Text(t('action_ramadan_prices')),
                     style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
                   ),
                 ],
@@ -403,7 +456,7 @@ class _HomeDashboardState extends State<HomeDashboard> {
                           for (var i = 0; i < pending.length; i++) ...[
                             if (i > 0) const Divider(height: 22),
                             InkWell(
-                              borderRadius: BorderRadius.circular(10),
+                              borderRadius: BorderRadius.circular(12),
                               onTap: () => openBookingDetail(context, pending[i]),
                               child: InfoRow(
                                 leading: InitialsAvatar(
@@ -417,7 +470,7 @@ class _HomeDashboardState extends State<HomeDashboard> {
                                   if (pending[i]['source'] == 'whatsapp') t('whatsapp_booking'),
                                 ].join(' · '),
                                 trailing: StatusPill.warning(t('status_pending')),
-                                below: roomTypeBadge(pending[i], t),
+                                below: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [roomTypeBadge(pending[i], t), payBadge(pending[i])]),
                               ),
                             ),
                           ],
@@ -466,15 +519,15 @@ class _HomeDashboardState extends State<HomeDashboard> {
 Widget _legTile(IconData icon, String label, VoidCallback onTap) {
   return Material(
     color: AppColors.surface,
-    borderRadius: BorderRadius.circular(14),
+    borderRadius: BorderRadius.circular(12),
     child: InkWell(
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(12),
       onTap: onTap,
       child: Container(
         height: 84,
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(12),
           border: Border.all(color: AppColors.primary.withValues(alpha: 0.35)),
         ),
         child: Column(

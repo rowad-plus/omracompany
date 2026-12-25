@@ -6,7 +6,7 @@ import '../../theme/app_theme.dart';
 import '../../widgets/departure_point_sheet.dart';
 import '../../widgets/shared_widgets.dart';
 import '../dashboard/bookings_screen.dart';
-import '../wizard/trip_wizard_screen.dart';
+import '../wizard/add_trip_screen.dart';
 import 'bus_assign_screen.dart';
 import 'hotel_assign_screen.dart';
 import 'trip_program_screen.dart';
@@ -115,7 +115,7 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
           IconButton(
             icon: const Icon(Icons.edit_outlined),
             onPressed: () async {
-              await _push(TripWizardScreen(editingTripId: trip.id));
+              await _push(TripFormGate(editingTripId: trip.id));
               if (mounted) _loadProgram();
             },
           ),
@@ -125,7 +125,7 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
         padding: const EdgeInsets.all(18),
         children: [
           ClipRRect(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(12),
             child: (trip.thumbnail != null && trip.thumbnail!.isNotEmpty)
                 ? Image.network(
                     trip.thumbnail!,
@@ -149,8 +149,8 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
               label: Text('${t('trip_pilgrims')} (${trip.bookingsCount})'),
               style: FilledButton.styleFrom(
                 padding: const EdgeInsets.symmetric(vertical: 14),
-                textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                textStyle: const TextStyle(fontFamily: AppTheme.font, fontSize: 15, fontWeight: FontWeight.bold),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               ),
             ),
           ),
@@ -296,15 +296,9 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
 
   Widget _heroPlaceholder(bool isStopped) => Container(
         height: 160,
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: isStopped
-                ? [const Color(0xFF5C655F), const Color(0xFF1B211F)]
-                : [AppColors.primary, AppColors.primaryDark],
-          ),
-        ),
+        color: isStopped ? AppColors.surface2 : AppColors.primaryLight,
         alignment: Alignment.center,
-        child: const Icon(Icons.nightlight_round, color: Colors.white, size: 30),
+        child: Icon(Icons.nightlight_round, color: isStopped ? AppColors.textSecondary : AppColors.primary, size: 30),
       );
 
   Widget _fact(String label, String value) => SizedBox(
@@ -333,7 +327,7 @@ class _DetailActionIcon extends StatelessWidget {
     return Expanded(
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(12),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -348,7 +342,7 @@ class _DetailActionIcon extends StatelessWidget {
               child: Icon(icon, size: 17, color: tint),
             ),
             const SizedBox(height: 6),
-            Text(label, textAlign: TextAlign.center, style: const TextStyle(fontSize: 9, color: AppColors.textSecondary)),
+            Text(label, textAlign: TextAlign.center, style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
           ],
         ),
       ),
@@ -367,14 +361,14 @@ class _AssignButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: AppColors.surface,
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(12),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(12),
         child: Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(12),
             border: Border.all(color: AppColors.border),
           ),
           child: Row(

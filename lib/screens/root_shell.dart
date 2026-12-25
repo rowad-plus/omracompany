@@ -143,7 +143,7 @@ class _RootShellState extends State<RootShell> {
           backgroundColor: AppColors.surface,
           indicatorColor: AppColors.primaryLight,
           labelTextStyle: MaterialStateProperty.resolveWith((states) => TextStyle(
-                fontSize: 10.5,
+                fontSize: 11,
                 color: states.contains(MaterialState.selected) ? AppColors.primary : AppColors.textMuted,
               )),
           iconTheme: MaterialStateProperty.resolveWith((states) => IconThemeData(

@@ -184,7 +184,7 @@ class InfoRow extends StatelessWidget {
       ],
     );
     if (onTap == null) return content;
-    return InkWell(borderRadius: BorderRadius.circular(10), onTap: onTap, child: content);
+    return InkWell(borderRadius: BorderRadius.circular(12), onTap: onTap, child: content);
   }
 }
 
@@ -349,14 +349,45 @@ String bookingRoomsSplit(Map<String, dynamic> b, String Function(String) t) {
   return '${t('rooms_count').replaceAll('{n}', '$rooms')}${rooms > 1 ? ' (${parts.join(' + ')})' : ''}';
 }
 
+/// Did this customer pay? The server answers with a label and, for staff who may see money, the amounts.
+/// paid = green, part = orange with what is left, none = red. Nothing is drawn for a server that does not send it yet.
+(Color, Color, IconData) payColors(String state) => switch (state) {
+      'paid' => (AppColors.success, AppColors.successLight, Icons.check_circle),
+      'part' => (AppColors.accent, AppColors.accentLight, Icons.timelapse),
+      'refunded' => (AppColors.textSecondary, AppColors.surface2, Icons.undo),
+      _ => (AppColors.danger, AppColors.dangerLight, Icons.cancel),
+    };
+
+Widget payBadge(Map<String, dynamic> b, {bool large = false}) {
+  if (b['pay_state'] == null) return const SizedBox.shrink();
+  final (fg, bg, icon) = payColors('${b['pay_state']}');
+  final detail = '${b['pay_detail'] ?? ''}';
+  return Container(
+    margin: EdgeInsets.only(top: large ? 0 : 6),
+    padding: EdgeInsets.symmetric(horizontal: large ? 14 : 10, vertical: large ? 12 : 6),
+    decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(12)),
+    child: Row(mainAxisSize: large ? MainAxisSize.max : MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Icon(icon, size: large ? 24 : 16, color: fg),
+      SizedBox(width: large ? 10 : 6),
+      Flexible(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('${b['pay_label']}', style: TextStyle(fontSize: large ? 16 : 12.5, height: 1.3, fontWeight: FontWeight.w700, color: fg)),
+          if (detail.isNotEmpty)
+            Text(detail, style: TextStyle(fontSize: large ? 13.5 : 12, height: 1.5, color: AppColors.text)),
+        ]),
+      ),
+    ]),
+  );
+}
+
 /// Clear, framed room badge (company + hotel coordinator): private / shared, and how many rooms a private booking needs.
 Widget roomTypeBadge(Map<String, dynamic> b, String Function(String) t, {bool large = true}) {
   final p = bookingPrivateRoom(b);
   if (p == null) return const SizedBox.shrink();
   final extra = bookingExtraRooms(b);
-  final fg = p ? const Color(0xFF9A3412) : const Color(0xFF1E40AF);
-  final bg = p ? const Color(0xFFFFF7ED) : const Color(0xFFEFF6FF);
-  final border = p ? const Color(0xFFF97316) : const Color(0xFF3B82F6);
+  final fg = p ? AppColors.accent : AppColors.info;
+  final bg = p ? AppColors.accentLight : AppColors.infoLight;
+  final border = p ? AppColors.accent : AppColors.info;
   final label = t(p ? 'room_private' : 'room_shared').replaceFirst(RegExp(r'^\S+\s+'), '');
   final fs = large ? 13.5 : 12.0;
   return Container(
@@ -364,7 +395,7 @@ Widget roomTypeBadge(Map<String, dynamic> b, String Function(String) t, {bool la
     padding: EdgeInsets.symmetric(horizontal: large ? 10 : 8, vertical: large ? 6 : 4),
     decoration: BoxDecoration(
       color: bg,
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(12),
       border: Border.all(color: border, width: 1.6),
     ),
     child: Wrap(crossAxisAlignment: WrapCrossAlignment.center, runSpacing: 4, children: [
@@ -529,7 +560,7 @@ class _TripDaysCardState extends State<TripDaysCard> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           InkWell(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(12),
             onTap: days.isEmpty
                 ? () => onOpen(null)
                 : widget.collapsible
@@ -558,7 +589,7 @@ class _TripDaysCardState extends State<TripDaysCard> {
           for (final d in days) ...[
             const Divider(height: 14, color: AppColors.border),
             InkWell(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(12),
               onTap: () => onOpen(d.date),
               child: Padding(
                 padding: const EdgeInsetsDirectional.only(start: 8, top: 2, bottom: 2),

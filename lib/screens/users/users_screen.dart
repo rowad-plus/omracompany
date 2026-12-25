@@ -134,7 +134,7 @@ class _EmployeeRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(12),
       onTap: onTap,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -273,7 +273,7 @@ class _EmployeeSheetState extends State<_EmployeeSheet> {
                       width: 36,
                       height: 4,
                       margin: const EdgeInsets.only(bottom: 14),
-                      decoration: BoxDecoration(color: AppColors.border, borderRadius: BorderRadius.circular(10))),
+                      decoration: BoxDecoration(color: AppColors.border, borderRadius: BorderRadius.circular(12))),
                 ),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -531,7 +531,7 @@ class _RoleSheetState extends State<_RoleSheet> {
                     width: 36,
                     height: 4,
                     margin: const EdgeInsets.only(bottom: 14),
-                    decoration: BoxDecoration(color: AppColors.border, borderRadius: BorderRadius.circular(10))),
+                    decoration: BoxDecoration(color: AppColors.border, borderRadius: BorderRadius.circular(12))),
               ),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,

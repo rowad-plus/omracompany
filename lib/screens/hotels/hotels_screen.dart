@@ -80,15 +80,11 @@ class _HotelCard extends StatelessWidget {
             height: 90,
             decoration: const BoxDecoration(
               borderRadius: BorderRadius.vertical(top: Radius.circular(12)),
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [Color(0xFF185FA5), Color(0xFF042C53)],
-              ),
+              color: AppColors.primaryLight,
             ),
             child: Stack(
               children: [
-                const Center(child: Icon(Icons.apartment_outlined, color: Colors.white, size: 28)),
+                const Center(child: Icon(Icons.apartment_outlined, color: AppColors.primary, size: 28)),
                 Positioned(
                   top: 8,
                   right: 8,
@@ -99,7 +95,7 @@ class _HotelCard extends StatelessWidget {
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(hotel.cityName,
-                        style: const TextStyle(fontSize: 10, color: AppColors.primaryDark, fontWeight: FontWeight.w500)),
+                        style: const TextStyle(fontSize: 11, color: AppColors.primaryDark, fontWeight: FontWeight.w500)),
                   ),
                 ),
               ],
@@ -127,17 +123,17 @@ class _HotelCard extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(hotel.contact.isEmpty ? '—' : hotel.contact, style: const TextStyle(fontSize: 10.5, color: AppColors.textMuted)),
+                    Text(hotel.contact.isEmpty ? '—' : hotel.contact, style: const TextStyle(fontSize: 11, color: AppColors.textMuted)),
                     Row(
                       children: [
                         GestureDetector(
                           onTap: () => showHotelSheet(context, hotel: hotel),
-                          child: Text(t('action_edit'), style: const TextStyle(fontSize: 10.5, color: AppColors.primary)),
+                          child: Text(t('action_edit'), style: const TextStyle(fontSize: 11, color: AppColors.primary)),
                         ),
                         const SizedBox(width: 12),
                         GestureDetector(
                           onTap: () => _confirmDelete(context, hotel),
-                          child: Text(t('action_delete'), style: const TextStyle(fontSize: 10.5, color: AppColors.danger)),
+                          child: Text(t('action_delete'), style: const TextStyle(fontSize: 11, color: AppColors.danger)),
                         ),
                       ],
                     ),
@@ -297,7 +293,7 @@ class _AddHotelSheetState extends State<_AddHotelSheet> {
               children: [
                 Center(
                   child: Container(width: 36, height: 4, margin: const EdgeInsets.only(bottom: 14),
-                      decoration: BoxDecoration(color: AppColors.border, borderRadius: BorderRadius.circular(10))),
+                      decoration: BoxDecoration(color: AppColors.border, borderRadius: BorderRadius.circular(12))),
                 ),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,

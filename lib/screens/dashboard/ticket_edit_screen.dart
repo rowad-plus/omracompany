@@ -166,7 +166,7 @@ class _TicketEditScreenState extends State<TicketEditScreen> {
                     _section(t('ticket_sec_dates'), [
                       _label(t('ticket_departure_date')),
                       OutlinedButton.icon(
-                        style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(46), alignment: AlignmentDirectional.centerStart),
+                        style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48), alignment: AlignmentDirectional.centerStart),
                         icon: const Icon(Icons.event, size: 18),
                         label: Text(date == null ? '—' : _ymd(date!), textDirection: TextDirection.ltr),
                         onPressed: () async {
@@ -260,7 +260,7 @@ class _TicketEditScreenState extends State<TicketEditScreen> {
                       Container(
                         margin: const EdgeInsets.only(top: 8),
                         padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(color: AppColors.dangerLight, borderRadius: BorderRadius.circular(10)),
+                        decoration: BoxDecoration(color: AppColors.dangerLight, borderRadius: BorderRadius.circular(12)),
                         child: Text(error!, style: const TextStyle(color: AppColors.danger, fontSize: 13)),
                       ),
                     const SizedBox(height: 14),
@@ -320,7 +320,7 @@ class _TicketEditScreenState extends State<TicketEditScreen> {
           _label(label),
           Container(
             height: 46,
-            decoration: BoxDecoration(border: Border.all(color: AppColors.border), borderRadius: BorderRadius.circular(10)),
+            decoration: BoxDecoration(border: Border.all(color: AppColors.border), borderRadius: BorderRadius.circular(12)),
             child: Row(children: [
               IconButton(
                 tooltip: '+',
@@ -339,13 +339,13 @@ class _TicketEditScreenState extends State<TicketEditScreen> {
       );
 
   Widget _choice(String label, bool selected, VoidCallback onTap) => Material(
-        color: selected ? AppColors.text : AppColors.surface,
+        color: selected ? AppColors.primary : AppColors.surface,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(10),
-          side: BorderSide(color: selected ? AppColors.text : AppColors.border, width: selected ? 2 : 1),
+          borderRadius: BorderRadius.circular(12),
+          side: BorderSide(color: selected ? AppColors.primary : AppColors.border, width: selected ? 2 : 1),
         ),
         child: InkWell(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(12),
           onTap: onTap,
           child: Container(
             height: 44,

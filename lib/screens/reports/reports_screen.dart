@@ -112,11 +112,11 @@ class _RevenueSection extends StatelessWidget {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text('${(_num(m['value']) / 1000).toStringAsFixed(0)}ك', style: const TextStyle(fontSize: 9, color: AppColors.textMuted)),
+                        Text('${(_num(m['value']) / 1000).toStringAsFixed(0)}ك', style: const TextStyle(fontSize: 11, color: AppColors.textMuted)),
                         const SizedBox(height: 4),
                         Container(height: h, decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(3))),
                         const SizedBox(height: 4),
-                        Text('${m['label']}', style: const TextStyle(fontSize: 9, color: AppColors.textMuted)),
+                        Text('${m['label']}', style: const TextStyle(fontSize: 11, color: AppColors.textMuted)),
                       ],
                     ),
                   ),

@@ -169,7 +169,7 @@ class _WalletScreenState extends State<WalletScreen> {
         Container(
           padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
-            gradient: const LinearGradient(colors: [AppColors.primary, AppColors.primaryDark]),
+            color: AppColors.primary,
             borderRadius: BorderRadius.circular(18),
           ),
           child: Column(
@@ -389,7 +389,7 @@ class _EntryTile extends StatelessWidget {
                   style: TextStyle(color: color, fontWeight: FontWeight.bold, fontSize: 14)),
               const SizedBox(height: 2),
               Text('${t('wallet_balance_after')} ${_money(entry['balance_after'])}',
-                  style: const TextStyle(fontSize: 10.5, color: AppColors.textMuted)),
+                  style: const TextStyle(fontSize: 11, color: AppColors.textMuted)),
             ],
           ),
         ],
@@ -418,7 +418,7 @@ class _Notice extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.fromLTRB(12, 10, 6, 10),
-        decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(14)),
+        decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(12)),
         child: Row(
           children: [
             Icon(icon, color: color, size: 20),
@@ -480,25 +480,25 @@ class _CommissionCard extends StatelessWidget {
     final t = context.watch<AppState>().t;
     final due = double.tryParse('${block['due_total']}') ?? 0;
     final items = ((block['items'] as List?) ?? const []).cast<Map<String, dynamic>>();
-    final others = Map<String, dynamic>.from((block['due_by_currency'] as Map?) ?? const {})..remove('SAR');
+    final others = Map<String, dynamic>.from(block['due_by_currency'] is Map ? block['due_by_currency'] as Map : const {})..remove('SAR');
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: due > 0 ? const Color(0xFFFFF7ED) : AppColors.surface,
+        color: due > 0 ? AppColors.accentLight : AppColors.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: due > 0 ? const Color(0xFFFDBA74) : const Color(0xFFE5E7EB)),
+        border: Border.all(color: due > 0 ? const Color(0xFFE8C08A) : AppColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(children: [
-            const Icon(Icons.percent, size: 20, color: Color(0xFFC2410C)),
+            const Icon(Icons.percent, size: 20, color: AppColors.accent),
             const SizedBox(width: 8),
             Expanded(child: Text(t('commission_title'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800))),
           ]),
           const SizedBox(height: 8),
           Text(due > 0 ? '${_n(due)} ر.س' : t('commission_paid_all'),
-              style: TextStyle(fontSize: due > 0 ? 24 : 14, fontWeight: FontWeight.w800, color: due > 0 ? const Color(0xFFC2410C) : AppColors.success)),
+              style: TextStyle(fontSize: due > 0 ? 24 : 14, fontWeight: FontWeight.w800, color: due > 0 ? AppColors.accent : AppColors.success)),
           for (final e in others.entries)
             Text('${_n(e.value)} ${e.key}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
           const SizedBox(height: 4),
@@ -508,7 +508,7 @@ class _CommissionCard extends StatelessWidget {
             const SizedBox(height: 12),
             ElevatedButton.icon(
               onPressed: paying ? null : onPay,
-              style: ElevatedButton.styleFrom(minimumSize: const Size.fromHeight(46), backgroundColor: const Color(0xFFC2410C), foregroundColor: Colors.white),
+              style: ElevatedButton.styleFrom(minimumSize: const Size.fromHeight(48), backgroundColor: AppColors.accent, foregroundColor: Colors.white),
               icon: paying
                   ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                   : const Icon(Icons.credit_card),

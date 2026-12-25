@@ -55,7 +55,7 @@ class _MediaPickerSectionState extends State<MediaPickerSection> {
         children: [
           Positioned.fill(
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(12),
               child: Container(color: AppColors.border.withValues(alpha: 0.4), child: child),
             ),
           ),
@@ -83,7 +83,7 @@ class _MediaPickerSectionState extends State<MediaPickerSection> {
           mainAxisSize: MainAxisSize.min,
           children: [
             const Icon(Icons.play_circle_fill, size: 30, color: AppColors.textMuted),
-            if (processing) Text(widget.t('media_processing'), style: const TextStyle(fontSize: 9.5, color: AppColors.textMuted)),
+            if (processing) Text(widget.t('media_processing'), style: const TextStyle(fontSize: 11, color: AppColors.textMuted)),
           ],
         ),
       );

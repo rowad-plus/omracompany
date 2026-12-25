@@ -63,7 +63,7 @@ class ProfileScreen extends StatelessWidget {
                     child: Container(
                       padding: const EdgeInsets.all(5),
                       decoration: BoxDecoration(
-                        color: AppColors.accent,
+                        color: AppColors.primaryDark,
                         shape: BoxShape.circle,
                         border: Border.all(color: AppColors.bg, width: 2),
                       ),

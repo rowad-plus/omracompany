@@ -140,7 +140,7 @@ class _ScanTicketScreenState extends State<ScanTicketScreen> {
             const Text('وجّه الكاميرا على رمز QR في تذكرة المعتمر', style: TextStyle(color: Colors.white, fontSize: 15)),
             const SizedBox(height: 12),
             OutlinedButton.icon(
-              style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: const BorderSide(color: Colors.white54), minimumSize: const Size.fromHeight(46)),
+              style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: const BorderSide(color: Colors.white54), minimumSize: const Size.fromHeight(48)),
               onPressed: _manual,
               icon: const Icon(Icons.keyboard_outlined),
               label: const Text('إدخال رقم الحجز يدويًا'),
@@ -329,7 +329,7 @@ class _ScanResultScreenState extends State<ScanResultScreen> {
           if (d['can_chat'] == true && (state.permissions.contains('bookings.view') || state.permissions.contains('bookings.manage')))
             Expanded(
               child: OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(46), foregroundColor: const Color(0xFF008069)),
+                style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48), foregroundColor: const Color(0xFF008069)),
                 onPressed: () => openOfficeChat(context, _id),
                 icon: const Icon(Icons.chat_outlined),
                 label: const Text('محادثة'),
@@ -339,7 +339,7 @@ class _ScanResultScreenState extends State<ScanResultScreen> {
             const SizedBox(width: 10),
             Expanded(
               child: OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(46)),
+                style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
                 onPressed: () async {
                   await Navigator.of(context).push(MaterialPageRoute(builder: (_) => TicketEditScreen(bookingId: _id)));
                   _refresh();

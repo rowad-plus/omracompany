@@ -140,7 +140,7 @@ class _ForceUpdateGateState extends State<ForceUpdateGate>
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 const Icon(Icons.system_update_rounded,
-                    size: 72, color: Color(0xFFB8893B)),
+                    size: 72, color: Color(0xFF7A5A12)),
                 const SizedBox(height: 20),
                 Text(ar ? 'تحديث مطلوب' : 'Update required',
                     textAlign: TextAlign.center,
@@ -159,7 +159,7 @@ class _ForceUpdateGateState extends State<ForceUpdateGate>
                   height: 52,
                   child: FilledButton(
                     style: FilledButton.styleFrom(
-                        backgroundColor: const Color(0xFFB8893B)),
+                        backgroundColor: const Color(0xFF7A5A12)),
                     onPressed: () => launchUrl(Uri.parse(_storeUrl!),
                         mode: LaunchMode.externalApplication),
                     child: Text(ar ? 'تحديث الآن' : 'Update now',

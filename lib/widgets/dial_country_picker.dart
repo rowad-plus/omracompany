@@ -31,7 +31,7 @@ Future<DialCountry?> showDialCountryPicker(BuildContext context, String? current
                       prefixIcon: const Icon(Icons.search),
                       hintText: ar ? 'ابحث عن الدولة أو الرمز' : 'Search country or code',
                       isDense: true,
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                     ),
                   ),
                 ),

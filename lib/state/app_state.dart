@@ -1727,14 +1727,35 @@ class AppState extends ChangeNotifier {
   List<AssignableHotel> tripFormHotels = [];
   List<AssignableBus> tripFormBuses = [];
   bool tripFormOptionsLoading = false;
+  // add-trip-20261225: the server decides which offices use the new add-trip form.
+  bool tripFormNew = false;
+
+  /// Ramadan prices, «رحلات تحتاج تحديث» and the daily program: their buttons show only once the site offers them.
+  bool officeTools = false;
+  Future<int> fetchTripNeeds() async {
+    final r = await _api.get('/trip-needs') as Map<String, dynamic>;
+    if (!officeTools) {
+      officeTools = true;
+      notifyListeners();
+    }
+    return (r['count'] as num?)?.toInt() ?? 0;
+  }
+  bool tripFormSaudi = true;
+  String tripFormCurrency = 'جنيه';
+  List<dynamic> tripFormHijriMonths = [];
 
   Future<void> fetchTripFormOptions() async {
     tripFormOptionsLoading = true;
+    tripFormNew = false;
     notifyListeners();
     try {
       final res = await _api.get('/umrah-trips-form-options') as Map<String, dynamic>;
       tripFormCities = (res['cities'] as List<dynamic>).map((e) => SaudiCity.fromJson(e as Map<String, dynamic>)).toList();
       tripFormDefaultCityId = (res['default_city_id'] as num?)?.toInt();
+      tripFormSaudi = res['company_is_saudi'] == true;
+      tripFormCurrency = res['currency'] as String? ?? 'جنيه';
+      tripFormHijriMonths = res['hijri_months'] as List<dynamic>? ?? [];
+      tripFormNew = res['new_form'] == true;
       tripFormHotels = (res['hotels'] as List<dynamic>).map((e) => AssignableHotel.fromJson(e as Map<String, dynamic>)).toList();
       tripFormBuses = (res['buses'] as List<dynamic>).map((e) => AssignableBus.fromJson(e as Map<String, dynamic>)).toList();
     } finally {
@@ -1764,6 +1785,18 @@ class AppState extends ChangeNotifier {
       return await _api.get('/umrah-trips/$tripId/edit-data') as Map<String, dynamic>;
     } catch (_) {
       return null;
+    }
+  }
+
+  /// Saves the daily program alone (null = saved, otherwise the message to show).
+  Future<String?> saveTripProgram(int tripId, List<Map<String, dynamic>> programs) async {
+    try {
+      await _api.put('/umrah-trips/$tripId/program', {'programs': programs});
+      return null;
+    } on ApiException catch (e) {
+      return e.message;
+    } catch (_) {
+      return t('program_save_failed');
     }
   }
 

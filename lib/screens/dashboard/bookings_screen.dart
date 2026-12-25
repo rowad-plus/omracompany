@@ -107,6 +107,7 @@ class TripBookingsScreen extends StatefulWidget {
 
 class _TripBookingsScreenState extends State<TripBookingsScreen> {
   String query = '';
+  String? pay; // paid | part | none
 
   @override
   void initState() {
@@ -125,13 +126,42 @@ class _TripBookingsScreenState extends State<TripBookingsScreen> {
     }
   }
 
+  Widget _payFilter(String label, int n, String? value) {
+    final on = pay == value;
+    final color = value == null ? AppColors.primary : payColors(value).$1;
+    return InkWell(
+      borderRadius: BorderRadius.circular(12),
+      onTap: () => setState(() => pay = value),
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 54),
+        padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 2),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+            color: on ? color : AppColors.surface,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: on ? color : AppColors.border)),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Text('$n', style: TextStyle(fontSize: 16, height: 1.2, fontWeight: FontWeight.w700, color: on ? Colors.white : color)),
+          FittedBox(child: Text(label, style: TextStyle(fontSize: 12, height: 1.4, color: on ? Colors.white : AppColors.text))),
+        ]),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final state = context.watch<AppState>();
     final t = state.t;
-    final bookings = state.bookingsList.where((b) {
-      if (b['trip_id'] != widget.trip.id) return false;
-      if (widget.day != null && b['departure_date'] != widget.day) return false;
+    final ofTrip = state.bookingsList
+        .where((b) => b['trip_id'] == widget.trip.id && (widget.day == null || b['departure_date'] == widget.day))
+        .toList();
+    // Who paid and who did not; cancelled bookings are not counted.
+    final live = ofTrip.where((b) => b['pay_state'] != null && b['status'] != 'cancelled').toList();
+    int count(String s) => live.where((b) => b['pay_state'] == s).length;
+    final showsMoney = live.any((b) => b['pay_left'] != null);
+    final left = live.fold<num>(0, (sum, b) => sum + (num.tryParse('${b['pay_left'] ?? 0}') ?? 0));
+    final bookings = ofTrip.where((b) {
+      if (pay != null && (b['pay_state'] != pay || b['status'] == 'cancelled')) return false;
       if (query.isEmpty) return true;
       final phone = (b['customer_phone'] ?? (b['user'] as Map<String, dynamic>?)?['phone'] ?? '') as String;
       return bookingName(b).contains(query) || (b['ref'] as String? ?? '').contains(query) || phone.contains(query);
@@ -208,6 +238,24 @@ class _TripBookingsScreenState extends State<TripBookingsScreen> {
                       prefixIcon: const Icon(Icons.search, size: 20),
                     ),
                   ),
+                  if (live.isNotEmpty) ...[
+                    const SizedBox(height: 12),
+                    Row(children: [
+                      for (final (i, k) in const [null, 'paid', 'part', 'none'].indexed) ...[
+                        if (i > 0) const SizedBox(width: 6),
+                        Expanded(child: _payFilter(t(k == null ? 'filter_all' : 'pay_$k'), k == null ? live.length : count(k), k)),
+                      ],
+                    ]),
+                    if (showsMoney)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 10),
+                        child: Text(
+                            left > 0
+                                ? '${t('pay_left_total')} ${left.toStringAsFixed(left % 1 == 0 ? 0 : 2)} ${live.first['tripCurrency'] == 'SAR' ? t('currency_sar') : live.first['tripCurrency'] ?? ''}'
+                                : t('pay_left_nothing'),
+                            style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: AppColors.text)),
+                      ),
+                  ],
                   const SizedBox(height: 14),
                   if (bookings.isEmpty)
                     Padding(
@@ -255,7 +303,7 @@ class _TripActionButton extends StatelessWidget {
           children: [
             Icon(icon, size: 22, color: AppColors.primary),
             const SizedBox(height: 6),
-            Text(label, textAlign: TextAlign.center, style: const TextStyle(fontSize: 10, color: AppColors.text)),
+            Text(label, textAlign: TextAlign.center, style: const TextStyle(fontSize: 11, color: AppColors.text)),
           ],
         ),
       ),
@@ -274,7 +322,7 @@ class _BookingRow extends StatelessWidget {
     final name = (booking['user'] as Map<String, dynamic>?)?['name'] as String? ?? '—';
     final status = booking['status'] as String? ?? 'pending';
     return InkWell(
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(12),
       onTap: () => _openBookingDetail(context, booking),
       child: InfoRow(
         leading: InitialsAvatar(initials: name.isNotEmpty ? name.substring(0, 1) : '؟'),
@@ -288,7 +336,7 @@ class _BookingRow extends StatelessWidget {
           if (booking['ref'] != null) booking['ref'],
         ].join(' · '),
         trailing: pillFor(status, t('status_$status')),
-        below: roomTypeBadge(booking, t),
+        below: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [roomTypeBadge(booking, t), payBadge(booking)]),
       ),
     );
   }
@@ -470,7 +518,7 @@ class _ActionSelectionScreenState extends State<_ActionSelectionScreen> {
                           CheckboxListTile(
                             contentPadding: const EdgeInsets.symmetric(horizontal: 6),
                             tileColor: _isDone(bookings[i]) ? AppColors.successLight : null,
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                             activeColor: AppColors.primary,
                             value: selected.contains(bookings[i]['id']),
                             title: Row(
@@ -487,7 +535,7 @@ class _ActionSelectionScreenState extends State<_ActionSelectionScreen> {
                                     decoration: BoxDecoration(
                                         color: AppColors.success, borderRadius: BorderRadius.circular(20)),
                                     child: Text('✓ ${t('done_label')}',
-                                        style: const TextStyle(fontSize: 10.5, color: Colors.white, fontWeight: FontWeight.w700)),
+                                        style: const TextStyle(fontSize: 11, color: Colors.white, fontWeight: FontWeight.w700)),
                                   ),
                               ],
                             ),
@@ -907,7 +955,7 @@ class _BookingDetailSheetState extends State<_BookingDetailSheet> {
                     width: 36,
                     height: 4,
                     margin: const EdgeInsets.only(bottom: 16),
-                    decoration: BoxDecoration(color: AppColors.border, borderRadius: BorderRadius.circular(10))),
+                    decoration: BoxDecoration(color: AppColors.border, borderRadius: BorderRadius.circular(12))),
               ),
               // ── Header: who, which trip, status ──
               Row(
@@ -963,7 +1011,7 @@ class _BookingDetailSheetState extends State<_BookingDetailSheet> {
                       _RoundIconButton(
                         icon: Icons.chat,
                         tooltip: t('action_whatsapp'),
-                        color: const Color(0xFF16A34A),
+                        color: AppColors.success,
                         onTap: () => launchUrl(Uri.parse('https://wa.me/${whatsappDigits(phone)}'),
                             mode: LaunchMode.externalApplication),
                       ),
@@ -978,7 +1026,8 @@ class _BookingDetailSheetState extends State<_BookingDetailSheet> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    if (b['payment_status_label'] != null)
+                    if (b['pay_state'] != null) payBadge(b, large: true),
+                    if (b['pay_state'] == null && b['payment_status_label'] != null)
                       Row(
                         children: [
                           const Icon(Icons.payments_outlined, size: 20, color: AppColors.textSecondary),
@@ -992,7 +1041,7 @@ class _BookingDetailSheetState extends State<_BookingDetailSheet> {
                               : StatusPill.warning('${b['payment_status_label']}'),
                         ],
                       ),
-                    if (b['payment_mode_label'] != null && b['payment_mode_label'] != '—')
+                    if (b['pay_state'] == null && b['payment_mode_label'] != null && b['payment_mode_label'] != '—')
                       Padding(
                         padding: const EdgeInsetsDirectional.only(start: 30, top: 4),
                         child: Text('${b['payment_mode_label']}',
@@ -1071,7 +1120,7 @@ class _BookingDetailSheetState extends State<_BookingDetailSheet> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Row(children: [
-                          const Icon(Icons.event_repeat, size: 20, color: Color(0xFFC2410C)),
+                          const Icon(Icons.event_repeat, size: 20, color: AppColors.accent),
                           const SizedBox(width: 8),
                           Expanded(
                               child: Text(t('extension_request_title'),
@@ -1145,7 +1194,7 @@ class _BookingDetailSheetState extends State<_BookingDetailSheet> {
               if (!busy && status != 'cancelled' && status != 'rejected') ...[
                 const SizedBox(height: 14),
                 OutlinedButton.icon(
-                  style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(46)),
+                  style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
                   onPressed: () async {
                     final changed = await Navigator.of(context).push<bool>(
                         MaterialPageRoute(builder: (_) => TicketEditScreen(bookingId: b['id'] as int)));
@@ -1163,7 +1212,7 @@ class _BookingDetailSheetState extends State<_BookingDetailSheet> {
               if (!busy) ...[
                 const SizedBox(height: 10),
                 OutlinedButton.icon(
-                  style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(46), foregroundColor: const Color(0xFF008069)),
+                  style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48), foregroundColor: const Color(0xFF008069)),
                   onPressed: () => openOfficeChat(context, b['id'] as int),
                   icon: const Icon(Icons.chat_outlined, size: 18),
                   label: const Text('محادثة العميل'),
@@ -1311,7 +1360,7 @@ class _SheetCard extends StatelessWidget {
       padding: padding,
       decoration: BoxDecoration(
         color: AppColors.bg,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(12),
         border: Border.all(color: AppColors.border),
       ),
       child: child,
@@ -1374,7 +1423,7 @@ class _AssignRow extends StatelessWidget {
             height: 36,
             decoration: BoxDecoration(
               color: done ? AppColors.primaryLight : AppColors.surface2,
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(12),
             ),
             child: Icon(icon, size: 19, color: done ? AppColors.primary : AppColors.textMuted),
           ),
@@ -1409,7 +1458,7 @@ class _AssignRow extends StatelessWidget {
               backgroundColor: done ? Colors.transparent : AppColors.primaryLight,
               padding: const EdgeInsets.symmetric(horizontal: 14),
               minimumSize: const Size(0, 34),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             ),
             child: Text(actionText, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
           ),

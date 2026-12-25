@@ -17,7 +17,7 @@ class ApiException implements Exception {
 /// عميل HTTP بسيط لباقي الـ Provider API — بيحقن توكن Sanctum تلقائيًا
 /// ويحوّل ردود الأخطاء لـ ApiException برسالة قابلة للعرض مباشرة.
 class ApiClient {
-  static const String baseUrl = 'https://omraway.com/api/v1/provider';
+  static const String baseUrl = String.fromEnvironment('API_BASE', defaultValue: 'https://omraway.com/api/v1/provider');
 
   /// من غيرها أي طلب على شبكة ضعيفة كان بيفضل معلّق للأبد (spinner ما
   /// بيخلصش) لحد ما المستخدم يسيب الشاشة ويرجعلها تاني. دلوقتي بيفشل

@@ -34,7 +34,7 @@ class CompanyTag extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
         decoration: BoxDecoration(color: AppColors.surface2, borderRadius: BorderRadius.circular(20)),
-        child: Text(name, style: const TextStyle(fontSize: 10, color: AppColors.textSecondary, fontWeight: FontWeight.w600)),
+        child: Text(name, style: const TextStyle(fontSize: 11, color: AppColors.textSecondary, fontWeight: FontWeight.w600)),
       );
 }
 
@@ -150,7 +150,7 @@ class _BusArrivalCard extends StatelessWidget {
                   Container(
                     width: 38,
                     height: 38,
-                    decoration: BoxDecoration(color: AppColors.primaryLight, borderRadius: BorderRadius.circular(10)),
+                    decoration: BoxDecoration(color: AppColors.primaryLight, borderRadius: BorderRadius.circular(12)),
                     child: Icon(group['has_bus'] == true ? Icons.directions_bus : Icons.groups_outlined,
                         color: AppColors.primary, size: 20),
                   ),
@@ -172,7 +172,7 @@ class _BusArrivalCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
                       Text('$people', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: AppColors.primary)),
-                      Text(t('hm_pilgrims'), style: const TextStyle(fontSize: 10.5, color: AppColors.textSecondary)),
+                      Text(t('hm_pilgrims'), style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
                     ],
                   ),
                   const SizedBox(width: 4),
@@ -376,7 +376,7 @@ class _BusHousingScreenState extends State<BusHousingScreen> {
           children: [
             CompanyTag('${b['company_name'] ?? ''}'),
             roomTypeBadge(b, context.read<AppState>().t),
-            Text('${b['ref']}', style: const TextStyle(fontSize: 10.5, color: AppColors.textMuted)),
+            Text('${b['ref']}', style: const TextStyle(fontSize: 11, color: AppColors.textMuted)),
           ],
         ),
       ),
