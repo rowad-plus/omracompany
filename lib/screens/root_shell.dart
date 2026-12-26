@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../models/models.dart';
+import '../services/chat_backend.dart';
 import '../state/app_state.dart';
 import '../theme/app_theme.dart';
 import 'dashboard/home_dashboard.dart';
@@ -133,10 +134,22 @@ class _RootShellState extends State<RootShell> {
       // switches, instead of tearing down and re-fetching from scratch
       // each time the user comes back to a tab.
       body: SafeArea(
-        child: IndexedStack(
-          index: safeIndex,
-          children: [for (final tab in tabs) tab.screen],
-        ),
+        child: Stack(children: [
+          Positioned.fill(
+            child: IndexedStack(
+              index: safeIndex,
+              children: [for (final tab in tabs) tab.screen],
+            ),
+          ),
+          // chat-fab-20261225: customer chats, for the same people who have the chat icon on the home page.
+          // On the trips tab it sits above the «+» button, which is also bottom-left in Arabic.
+          if (roles.contains(UserRole.owner) || roles.contains(UserRole.tripManager))
+            Positioned(
+              left: 16,
+              bottom: tabs[safeIndex].screen is TripsScreen ? 88 : 16,
+              child: OfficeChatFab(tab: safeIndex),
+            ),
+        ]),
       ),
       bottomNavigationBar: NavigationBarTheme(
         data: NavigationBarThemeData(

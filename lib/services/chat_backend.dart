@@ -1,5 +1,8 @@
 // ticket-chat-20261219: business app glue for the WhatsApp-style booking chat.
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:provider/provider.dart';
 
 import '../state/app_state.dart';
@@ -26,7 +29,7 @@ Future<void> openOfficeChatList(BuildContext context) {
   return Navigator.of(context).push(MaterialPageRoute(
     builder: (_) => WaChatListScreen(
       title: 'محادثات العملاء',
-      emptyText: 'لا توجد محادثات بعد. لما يراسلك معتمر من التطبيق تظهر رسالته هنا، وتقدر تبدأ محادثة من تفاصيل أي حجز.',
+      emptyText: 'لا توجد محادثات بعد. أي حجز جديد يظهر اسم صاحبه هنا وتقدر تراسله، وتقفل المحادثة تلقائيًا بعد انتهاء الرحلة.',
       backend: ChatListBackend(load: () async => ((await api.get('/chats')) as Map).cast<String, dynamic>()),
       chatFor: (id) => officeChatBackend(api, id),
     ),
@@ -88,4 +91,82 @@ class _OfficeChatButtonState extends State<OfficeChatButton> {
         ),
     ]);
   }
+}
+
+/// chat-fab-20261225: the green WhatsApp-style button over the bottom bar (bottom-left in every language).
+class OfficeChatFab extends StatefulWidget {
+  /// Changing it (the tab) refreshes the unread number.
+  final int tab;
+  const OfficeChatFab({super.key, required this.tab});
+  @override
+  State<OfficeChatFab> createState() => _OfficeChatFabState();
+}
+
+class _OfficeChatFabState extends State<OfficeChatFab> with WidgetsBindingObserver {
+  int unread = 0;
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _load();
+    _timer = Timer.periodic(const Duration(seconds: 60), (_) {
+      final s = WidgetsBinding.instance.lifecycleState;
+      if (s == null || s == AppLifecycleState.resumed) _load();
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didUpdateWidget(OfficeChatFab old) {
+    super.didUpdateWidget(old);
+    if (old.tab != widget.tab) _load();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _load();
+  }
+
+  Future<void> _load() async {
+    final n = await fetchOfficeChatUnread(context.read<AppState>().api);
+    if (mounted) setState(() => unread = n);
+  }
+
+  @override
+  Widget build(BuildContext context) => Stack(clipBehavior: Clip.none, children: [
+        FloatingActionButton(
+          heroTag: 'office-chat-fab',
+          backgroundColor: const Color(0xFF25D366),
+          foregroundColor: Colors.white,
+          shape: const CircleBorder(),
+          tooltip: 'محادثات العملاء',
+          onPressed: () async {
+            await openOfficeChatList(context);
+            _load();
+          },
+          child: const FaIcon(FontAwesomeIcons.whatsapp, size: 30),
+        ),
+        if (unread > 0)
+          Positioned(
+            top: -4,
+            right: -4,
+            child: IgnorePointer(
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                constraints: const BoxConstraints(minWidth: 22),
+                decoration: BoxDecoration(color: Colors.red, borderRadius: BorderRadius.circular(11), border: Border.all(color: Colors.white, width: 2)),
+                child: Text(unread > 99 ? '99+' : '$unread',
+                    textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w800)),
+              ),
+            ),
+          ),
+      ]);
 }

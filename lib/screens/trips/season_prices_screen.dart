@@ -6,8 +6,10 @@ import '../../state/app_state.dart';
 import '../../theme/trip_style.dart';
 
 /// «أسعار رمضان» (Saudi offices, 2026-12-25): periods by Hijri date, each with its trips and prices.
+/// [transport] = «أسعار النقل بالمواسم» (2026-12-27): the same page for bus-only prices (go, return, both), on any days of the year.
 class SeasonPricesScreen extends StatefulWidget {
-  const SeasonPricesScreen({super.key});
+  final bool transport;
+  const SeasonPricesScreen({super.key, this.transport = false});
 
   @override
   State<SeasonPricesScreen> createState() => _SeasonPricesScreenState();
@@ -35,6 +37,8 @@ class _Season {
     return DateTime(s.year, s.month, s.day + d - 1);
   }
 
+  bool has(DateTime d) => months.isNotEmpty && !d.isBefore(months.first.start) && d.isBefore(DateTime(months.last.start.year, months.last.start.month, months.last.start.day + months.last.days));
+
   String hijri(DateTime d) {
     for (var i = 0; i < months.length; i++) {
       for (var k = 1; k <= months[i].days; k++) {
@@ -45,6 +49,7 @@ class _Season {
   }
 
   static String gregorian(DateTime d) => '${d.day} ${_greg[d.month - 1]}';
+  static String full(DateTime d) => '${gregorian(d)} ${d.year}';
 }
 
 class _Period {
@@ -137,6 +142,8 @@ AppBar _bar(String title) => AppBar(
     );
 
 class _SeasonPricesScreenState extends State<SeasonPricesScreen> {
+  bool get bus => widget.transport;
+  String get _path => bus ? '/transport-prices' : '/season-prices';
   _Season? season;
   List<_TripRow> trips = [];
   List<_Period> periods = [];
@@ -158,10 +165,10 @@ class _SeasonPricesScreenState extends State<SeasonPricesScreen> {
       error = null;
     });
     try {
-      final r = await context.read<AppState>().api.get('/season-prices') as Map<String, dynamic>;
+      final r = await context.read<AppState>().api.get(_path) as Map<String, dynamic>;
       if (!mounted) return;
       setState(() {
-        season = r['season'] is Map ? _Season.fromJson(Map<String, dynamic>.from(r['season'] as Map)) : null;
+        season = r['season'] is Map ? _Season.fromJson(Map<String, dynamic>.from(r['season'] as Map)) : bus ? _Season(0, []) : null;
         trips = [for (final t in r['trips'] as List<dynamic>) _TripRow.fromJson(Map<String, dynamic>.from(t as Map))];
         _setPeriods(r['periods']);
         loading = false;
@@ -178,7 +185,7 @@ class _SeasonPricesScreenState extends State<SeasonPricesScreen> {
 
   Future<void> _edit([_Period? p, (DateTime, DateTime)? range]) async {
     final list = await Navigator.of(context).push<dynamic>(MaterialPageRoute(
-        builder: (_) => _PeriodScreen(season: season!, trips: trips, period: p, range: range)));
+        builder: (_) => _PeriodScreen(season: season!, trips: trips, period: p, range: range, bus: bus)));
     if (list != null && mounted) setState(() => _setPeriods(list));
   }
 
@@ -188,7 +195,7 @@ class _SeasonPricesScreenState extends State<SeasonPricesScreen> {
       builder: (c) => AlertDialog(
         backgroundColor: Colors.white,
         title: Text('حذف أسعار هذه الفترة؟', style: TripStyle.text(17, FontWeight.w700)),
-        content: Text('من ${season!.hijri(p.from)} إلى ${season!.hijri(p.to)}. ترجع هذه الأيام إلى السعر العادي.',
+        content: Text('${bus ? 'من ${_Season.gregorian(p.from)} إلى ${_Season.gregorian(p.to)}' : 'من ${season!.hijri(p.from)} إلى ${season!.hijri(p.to)}'}. ترجع هذه الأيام إلى السعر العادي.',
             style: TripStyle.text(14)),
         actions: [
           TextButton(onPressed: () => Navigator.pop(c, false), child: Text('رجوع', style: TripStyle.text(14, FontWeight.w600))),
@@ -201,7 +208,7 @@ class _SeasonPricesScreenState extends State<SeasonPricesScreen> {
     if (yes != true || !mounted) return;
     final messenger = ScaffoldMessenger.of(context);
     try {
-      final r = await context.read<AppState>().api.delete('/season-prices/${p.id}') as Map<String, dynamic>;
+      final r = await context.read<AppState>().api.delete('$_path/${p.id}') as Map<String, dynamic>;
       if (mounted) setState(() => _setPeriods(r['periods']));
     } catch (_) {
       messenger.showSnackBar(const SnackBar(content: Text('لم يتم الحذف. حاول مرة ثانية.')));
@@ -213,7 +220,7 @@ class _SeasonPricesScreenState extends State<SeasonPricesScreen> {
         textDirection: TextDirection.rtl,
         child: Scaffold(
           backgroundColor: TripStyle.page,
-          appBar: _bar('أسعار رمضان'),
+          appBar: _bar(bus ? 'أسعار النقل بالمواسم' : 'أسعار رمضان'),
           body: loading
               ? const Center(child: CircularProgressIndicator(color: TripStyle.gold))
               : error != null
@@ -221,8 +228,12 @@ class _SeasonPricesScreenState extends State<SeasonPricesScreen> {
                   : season == null
                       ? _message('مواعيد رمضان القادم غير مضافة بعد.', null, null)
                       : trips.isEmpty
-                          ? _message('أضف رحلة أولًا، ثم حدد أسعارها في رمضان.', null, null)
-                          : _body(),
+                          ? _message(bus
+                              ? 'لا توجد رحلة لها سعر نقل بعد. اكتب سعر الذهاب أو العودة من أزرار النقل في الرئيسية، ثم حدد أسعار المواسم هنا.'
+                              : 'أضف رحلة أولًا، ثم حدد أسعارها في رمضان.', null, null)
+                          : bus
+                              ? _busBody()
+                              : _body(),
           bottomNavigationBar: !loading && season != null && trips.isNotEmpty && periods.isNotEmpty
               ? _bottom(FilledButton.icon(
                   onPressed: () => _edit(),
@@ -269,6 +280,67 @@ class _SeasonPricesScreenState extends State<SeasonPricesScreen> {
         ])
       else
         for (final p in periods) _periodCard(p),
+    ]);
+  }
+
+  /// The periods the transport page offers; one tap opens it with its days filled in.
+  Widget _readyCard() {
+    final s = season!, now = DateTime.now(), today = DateTime(now.year, now.month, now.day);
+    // Ready choices: Sha'ban in two halves, Ramadan in three thirds; what has passed or has a price already is left out.
+    final ready = <(String, String, DateTime, DateTime)>[];
+    if (s.months.length > 1) {
+      final sh = s.months[0].days, r = s.months[1].days;
+      for (final (name, m, a, b) in [
+        ('النصف الأول من شعبان', 0, 1, 15),
+        ('النصف الثاني من شعبان', 0, 16, sh),
+        ('العشر الأوائل من رمضان', 1, 1, 10),
+        ('العشر الأواسط من رمضان', 1, 11, 20),
+        ('العشر الأواخر من رمضان', 1, 21, r),
+      ]) {
+        final to = s.day(m, b), from = s.day(m, a).isBefore(today) ? today : s.day(m, a);
+        if (to.isBefore(today) || trips.every((t) => periods.any((p) => p.trips.contains(t.id) && !p.from.isAfter(from) && !p.to.isBefore(to)))) continue;
+        ready.add((name, '${_Season.gregorian(from)} إلى ${_Season.gregorian(to)}', from, to));
+      }
+    }
+    if (ready.isEmpty && periods.isNotEmpty) return const SizedBox.shrink();
+    return _card([
+          Text(periods.isEmpty ? 'ابدأ بأول فترة' : 'فترات بالسعر العادي', style: TripStyle.text(16, FontWeight.w700)),
+          const SizedBox(height: 10),
+          for (final (name, days, a, b) in ready) ...[
+            Material(
+              color: Colors.white,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: const BorderSide(color: TripStyle.edge)),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: () => _edit(null, (a, b)),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+                  child: Row(children: [
+                    Expanded(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text(name, style: TripStyle.text(15, FontWeight.w600)),
+                        Text(days, style: TripStyle.text(13, FontWeight.w400, TripStyle.grey)),
+                      ]),
+                    ),
+                    const Icon(Icons.chevron_right, color: TripStyle.grey, size: 22),
+                  ]),
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+          ],
+          if (periods.isEmpty) _button('أيام أخرى', () => _edit(), icon: Icons.calendar_month_outlined, h: 48),
+        ]);
+  }
+
+  Widget _busBody() {
+    return ListView(padding: const EdgeInsets.all(16), children: [
+      _card([
+        Text('سعر النقل في أيام تختارها', style: TripStyle.text(17, FontWeight.w700)),
+        Text('للباص فقط بدون سكن: ذهاب، عودة، وذهاب وعودة. باقي الأيام تبقى بالسعر العادي.', style: TripStyle.text(13.5, FontWeight.w400, TripStyle.grey)),
+      ]),
+      for (final p in periods) _periodCard(p),
+      _readyCard(),
     ]);
   }
 
@@ -334,9 +406,10 @@ class _SeasonPricesScreenState extends State<SeasonPricesScreen> {
     final keys = p.prices.keys.where(labels.containsKey).toList()..sort(_byOrder);
     final names = [for (final t in trips) if (p.trips.contains(t.id)) t.title];
     return _card([
-      Text('من ${s.hijri(p.from)} إلى ${s.hijri(p.to)}', style: TripStyle.text(17, FontWeight.w700)),
-      Text('${_Season.gregorian(p.from)} إلى ${_Season.gregorian(p.to)}',
-          style: TripStyle.text(13, FontWeight.w400, TripStyle.grey)),
+      Text(bus ? 'من ${_Season.full(p.from)} إلى ${_Season.full(p.to)}' : 'من ${s.hijri(p.from)} إلى ${s.hijri(p.to)}', style: TripStyle.text(17, FontWeight.w700)),
+      if (!bus || (s.has(p.from) && s.has(p.to)))
+        Text(bus ? '${s.hijri(p.from)} إلى ${s.hijri(p.to)}' : '${_Season.gregorian(p.from)} إلى ${_Season.gregorian(p.to)}',
+            style: TripStyle.text(13, FontWeight.w400, TripStyle.grey)),
       const SizedBox(height: 6),
       Text(names.length == trips.length && names.length > 1 ? 'كل الرحلات (${names.length})' : names.length == 1 ? names.first : _tripsText(names.length),
           maxLines: 2, overflow: TextOverflow.ellipsis, style: TripStyle.text(14, FontWeight.w600, TripStyle.gold)),
@@ -384,7 +457,8 @@ class _PeriodScreen extends StatefulWidget {
   final List<_TripRow> trips;
   final _Period? period;
   final (DateTime, DateTime)? range;
-  const _PeriodScreen({required this.season, required this.trips, this.period, this.range});
+  final bool bus;
+  const _PeriodScreen({required this.season, required this.trips, this.period, this.range, this.bus = false});
 
   @override
   State<_PeriodScreen> createState() => _PeriodScreenState();
@@ -396,7 +470,7 @@ class _PeriodScreenState extends State<_PeriodScreen> {
   late final Set<int> picked = widget.period == null
       ? {for (final t in widget.trips) t.id}
       : {for (final t in widget.trips) if (widget.period!.trips.contains(t.id)) t.id};
-  late bool raise = widget.period == null || widget.period!.prices['raise'] != null;
+  late bool raise = widget.period == null ? !widget.bus : widget.period!.prices['raise'] != null;
   String type = '';
   int days = 0;
   final _ctrl = <String, TextEditingController>{};
@@ -453,7 +527,18 @@ class _PeriodScreenState extends State<_PeriodScreen> {
   static String _span(num lo, num hi) => lo == hi ? _num(lo) : 'من ${_num(lo)} إلى ${_num(hi)}';
 
   Future<void> _pick(bool first) async {
-    final d = await showModalBottomSheet<DateTime>(
+    final now = DateTime.now(), today = DateTime(now.year, now.month, now.day);
+    final low = first || from == null || from!.isBefore(today) ? today : from!;
+    final at = (first ? from : to) ?? low;
+    final d = widget.bus
+        ? await showDatePicker(
+            context: context,
+            helpText: first ? 'أول يوم في الفترة' : 'آخر يوم في الفترة',
+            initialDate: at.isBefore(low) ? low : at,
+            firstDate: low,
+            lastDate: DateTime(now.year + 2, now.month, now.day),
+            builder: (_, c) => Directionality(textDirection: TextDirection.rtl, child: c!))
+        : await showModalBottomSheet<DateTime>(
       context: context,
       backgroundColor: Colors.white,
       isScrollControlled: true,
@@ -486,12 +571,14 @@ class _PeriodScreenState extends State<_PeriodScreen> {
     } else {
       for (final f in fields) {
         final v = num.tryParse(_c(f.key).text.trim());
+        if (widget.bus && _c(f.key).text.trim().isEmpty) continue; // left out = the normal price
         if (v == null || v <= 0) {
           e = 'اكتب سعر: ${f.label}';
           break;
         }
         prices[f.key] = v;
       }
+      if (e == null && prices.isEmpty) e = 'اكتب سعرًا واحدًا على الأقل.';
     }
     if (e != null) {
       setState(() => error = e);
@@ -503,7 +590,7 @@ class _PeriodScreenState extends State<_PeriodScreen> {
     });
     final nav = Navigator.of(context), messenger = ScaffoldMessenger.of(context);
     try {
-      final r = await context.read<AppState>().api.post('/season-prices', {
+      final r = await context.read<AppState>().api.post(widget.bus ? '/transport-prices' : '/season-prices', {
         if (widget.period?.id != null) 'id': widget.period!.id,
         'from': _ymd(from!),
         'to': _ymd(to!),
@@ -536,9 +623,9 @@ class _PeriodScreenState extends State<_PeriodScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(label, style: TripStyle.text(12.5, FontWeight.w400, TripStyle.grey)),
-                  Text(d == null ? 'اختر اليوم' : s.hijri(d), style: TripStyle.text(16, FontWeight.w700)),
+                  Text(d == null ? 'اختر اليوم' : widget.bus ? _Season.gregorian(d) : s.hijri(d), style: TripStyle.text(16, FontWeight.w700)),
                   if (d != null)
-                    Text(_Season.gregorian(d), style: TripStyle.text(12.5, FontWeight.w400, TripStyle.grey)),
+                    Text(!widget.bus ? _Season.gregorian(d) : s.has(d) ? s.hijri(d) : '${d.year}', style: TripStyle.text(12.5, FontWeight.w400, TripStyle.grey)),
                 ]),
               ),
             ),
@@ -590,7 +677,7 @@ class _PeriodScreenState extends State<_PeriodScreen> {
             Text(add > 0 ? _span(f.lo + add * _people(f.key), f.hi + add * _people(f.key)) : '',
                 style: TripStyle.text(15, FontWeight.w700, TripStyle.gold))
           else
-            SizedBox(width: 116, child: _money(f.key, f.label, 'السعر')),
+            SizedBox(width: 116, child: _money(f.key, f.label, widget.bus ? _span(f.lo, f.hi).replaceAll('من ', '').replaceAll(' إلى ', '–') : 'السعر')),
         ]),
       );
 
@@ -688,6 +775,11 @@ class _PeriodScreenState extends State<_PeriodScreen> {
                     style: TripStyle.text(13.5, FontWeight.w600, TripStyle.warn)),
                 const SizedBox(height: 10),
               ],
+              if (widget.bus && !raise)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Text('اترك الخانة فارغة إذا كان السعر لا يتغير.', style: TripStyle.text(13.5, FontWeight.w400, TripStyle.grey)),
+                ),
               for (final x in f) _priceRow(x),
             ]),
         ]),

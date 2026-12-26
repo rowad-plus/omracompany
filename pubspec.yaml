@@ -1,7 +1,7 @@
 name: rowadplus
 description: تطبيق رواد بلس لإدارة برامج العمرة والحج
 publish_to: 'none'
-version: 1.0.31+32
+version: 1.0.33+34
 
 environment:
   sdk: '>=3.3.0 <4.0.0'
@@ -13,6 +13,7 @@ dependencies:
     sdk: flutter
   cupertino_icons: ^1.0.6
   provider: ^6.1.2
+  font_awesome_flutter: ^11.0.0
   go_router: ^14.2.0
   google_fonts: ^6.2.1
   http: ^1.2.2

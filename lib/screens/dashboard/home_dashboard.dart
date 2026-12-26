@@ -3,13 +3,17 @@ import 'package:provider/provider.dart';
 import '../../models/models.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../../theme/trip_style.dart';
 import '../../widgets/shared_widgets.dart';
 import '../notifications/notifications_screen.dart';
 import '../scan/scan_screen.dart';
 import '../../services/chat_backend.dart';
 import 'bookings_screen.dart';
 import '../trips/trip_detail_screen.dart';
+import '../trips/design_requests_screen.dart';
+import '../trips/pay_link_screen.dart';
 import '../trips/season_prices_screen.dart';
+import '../trips/thanks_screen.dart';
 import '../trips/trip_needs_screen.dart';
 import '../wizard/add_trip_screen.dart';
 import '../hotels/hotels_screen.dart';
@@ -72,6 +76,96 @@ class _HomeDashboardState extends State<HomeDashboard> {
     await Navigator.of(context).push(MaterialPageRoute(builder: (_) => const WalletScreen()));
     if (mounted) _loadCommission();
   }
+
+  Future<void> _go(Widget page) => Navigator.of(context).push(MaterialPageRoute(builder: (_) => page));
+
+  Widget _addTrip(String Function(String) t) => Semantics(
+        button: true,
+        child: Material(
+          borderRadius: BorderRadius.circular(18),
+          clipBehavior: Clip.antiAlias,
+          color: TripStyle.gold,
+          child: InkWell(
+            onTap: () async {
+              await _go(const TripFormGate());
+              if (mounted) _refreshAll();
+            },
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Row(children: [
+                Container(
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(color: Colors.white.withValues(alpha: .16), borderRadius: BorderRadius.circular(14)),
+                  child: const Icon(Icons.add, color: Colors.white, size: 28),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(t('action_add_new_trip'), style: TripStyle.text(17, FontWeight.w700, Colors.white)),
+                    Text(t('hint_add_trip'), style: TripStyle.text(13, FontWeight.w400, Colors.white)),
+                  ]),
+                ),
+              ]),
+            ),
+          ),
+        ),
+      );
+
+  Widget _group(String title, List<Widget> rows) => rows.isEmpty
+      ? const SizedBox.shrink()
+      : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 16, 4, 6),
+            child: Semantics(header: true, child: Text(title, style: TripStyle.text(14.5, FontWeight.w700, TripStyle.grey))),
+          ),
+          Material(
+            color: Colors.white,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: const BorderSide(color: TripStyle.creamEdge)),
+            clipBehavior: Clip.antiAlias,
+            child: Column(children: [
+              for (var i = 0; i < rows.length; i++) ...[
+                if (i > 0) const Divider(height: 1, thickness: 1, indent: 70, endIndent: 14, color: TripStyle.line),
+                rows[i],
+              ],
+            ]),
+          ),
+        ]);
+
+  Widget _action(IconData icon, String title, String hint, VoidCallback onTap, {int count = 0}) => Semantics(
+        button: true,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+            child: Row(children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(color: TripStyle.cream, borderRadius: BorderRadius.circular(13)),
+                child: Icon(icon, color: TripStyle.gold, size: 23),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(title, style: TripStyle.text(15.5, FontWeight.w700)),
+                  Text(hint, style: TripStyle.text(13, FontWeight.w400, TripStyle.grey)),
+                ]),
+              ),
+              if (count > 0)
+                Container(
+                  constraints: const BoxConstraints(minWidth: 26),
+                  margin: const EdgeInsetsDirectional.only(start: 8),
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  decoration: BoxDecoration(color: AppColors.danger, borderRadius: BorderRadius.circular(13)),
+                  child: Text('$count', textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold)),
+                ),
+              const SizedBox(width: 4),
+              const Icon(Icons.chevron_right, color: TripStyle.grey, size: 22),
+            ]),
+          ),
+        ),
+      );
 
   Widget _walletBanner(String Function(String) t) {
     final due = double.tryParse('${_commission?['due_total'] ?? 0}') ?? 0;
@@ -303,76 +397,42 @@ class _HomeDashboardState extends State<HomeDashboard> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (_may(state, 'umrah.manage'))
-                  ElevatedButton.icon(
-                    onPressed: () async {
-                      await Navigator.of(context).push(MaterialPageRoute(builder: (_) => const TripFormGate()));
-                      if (context.mounted) _refreshAll();
-                    },
-                    icon: const Icon(Icons.add_circle_outline),
-                    label: Text(t('action_add_new_trip')),
-                    style: ElevatedButton.styleFrom(minimumSize: const Size.fromHeight(50)),
-                  ),
-                // 2026-12-25: what is missing in the published trips, every office.
-                if (state.officeTools && _may(state, 'umrah.manage')) ...[
-                  const SizedBox(height: 10),
-                  OutlinedButton(
-                    onPressed: _openNeeds,
-                    style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-                    child: Row(mainAxisAlignment: MainAxisAlignment.center, mainAxisSize: MainAxisSize.min, children: [
-                      const Icon(Icons.fact_check_outlined, size: 18),
-                      const SizedBox(width: 8),
-                      Flexible(child: Text(t('action_trip_needs'))),
-                      if (_needs > 0) ...[
-                        const SizedBox(width: 8),
-                        Container(
-                          constraints: const BoxConstraints(minWidth: 24),
-                          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1),
-                          decoration: BoxDecoration(color: AppColors.danger, borderRadius: BorderRadius.circular(12)),
-                          child: Text('$_needs',
-                              textAlign: TextAlign.center,
-                              style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold)),
-                        ),
-                      ],
-                    ]),
-                  ),
-                ],
-                if (_may(state, 'hotels.manage')) ...[
-                  const SizedBox(height: 10),
-                  OutlinedButton.icon(
-                    onPressed: () async {
+                if (_may(state, 'umrah.manage')) _addTrip(t),
+                // 2026-12-27: each button = icon + name + one line saying what it does, in groups.
+                _group(t('home_group_sales'), [
+                  // Egypt has no online payment.
+                  if (state.officeTools && state.companyIsSaudi && _may(state, 'bookings.manage'))
+                    _action(Icons.link, t('action_pay_link'), t('hint_pay_link'), () async {
+                      await _go(const PayLinkScreen());
+                      if (mounted) _refreshAll();
+                    }),
+                  if (state.officeTools && _may(state, 'umrah.manage'))
+                    _action(Icons.request_quote_outlined, t('action_design_requests'), t('hint_design_requests'), () => _go(const DesignRequestsScreen())),
+                  if (state.officeTools && _may(state, 'umrah.manage'))
+                    _action(Icons.favorite_border, t('action_thanks'), t('hint_thanks'), () => _go(const ThanksScreen())),
+                ]),
+                _group(t('home_group_trips'), [
+                  if (state.officeTools && _may(state, 'umrah.manage'))
+                    _action(Icons.fact_check_outlined, t('action_trip_needs'), t('hint_trip_needs'), _openNeeds, count: _needs),
+                  if (_may(state, 'hotels.manage'))
+                    _action(Icons.hotel_outlined, t('action_add_hotel_home'), t('hint_add_hotel'), () async {
                       final s = context.read<AppState>();
                       if (s.saudiCities.isEmpty) await s.fetchCompanyHotels();
                       if (context.mounted) showHotelSheet(context);
-                    },
-                    icon: const Icon(Icons.hotel_outlined),
-                    label: Text(t('action_add_hotel_home')),
-                    style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-                  ),
-                ],
-                if (_may(state, 'transport.manage')) ...[
-                  const SizedBox(height: 10),
-                  OutlinedButton.icon(
-                    onPressed: () async {
+                    }),
+                  if (_may(state, 'transport.manage'))
+                    _action(Icons.directions_bus_outlined, t('action_add_bus_home'), t('hint_add_bus'), () async {
                       final s = context.read<AppState>();
                       if (s.busCompanies.isEmpty) await s.fetchBusCompanies();
                       if (context.mounted) showAddBusSheet(context);
-                    },
-                    icon: const Icon(Icons.directions_bus_outlined),
-                    label: Text(t('action_add_bus_home')),
-                    style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-                  ),
-                ],
-                // 2026-12-25: Ramadan prices by period (Saudi offices only).
-                if (state.officeTools && state.companyIsSaudi && _may(state, 'umrah.manage')) ...[
-                  const SizedBox(height: 10),
-                  OutlinedButton.icon(
-                    onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SeasonPricesScreen())),
-                    icon: const Icon(Icons.nightlight_outlined),
-                    label: Text(t('action_ramadan_prices')),
-                    style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-                  ),
-                ],
+                    }),
+                ]),
+                _group(t('home_group_prices'), [
+                  if (state.officeTools && state.companyIsSaudi && _may(state, 'umrah.manage')) ...[
+                    _action(Icons.nightlight_outlined, t('action_ramadan_prices'), t('hint_ramadan_prices'), () => _go(const SeasonPricesScreen())),
+                    _action(Icons.date_range_outlined, t('action_transport_prices'), t('hint_transport_prices'), () => _go(const SeasonPricesScreen(transport: true))),
+                  ],
+                ]),
                 // 2026-12-04: bus-only prices, one icon per leg (Saudi offices; the office types only that price).
                 if (state.companyIsSaudi && _may(state, 'umrah.manage')) ...[
                   const SizedBox(height: 12),
