@@ -1,5 +1,8 @@
+import 'dart:io' show SocketException;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../l10n/app_strings.dart';
@@ -253,7 +256,8 @@ class AppState extends ChangeNotifier {
 
   /// بيتشيك لو فيه توكن محفوظ من جلسة سابقة ويحاول يسترجع بيانات الحساب.
   /// بيتنادى مرة واحدة عند فتح التطبيق (AuthGate).
-  Future<void> restoreSession() async {
+  Future<void> restoreSession({DateTime? since}) async {
+    final start = since ?? DateTime.now();
     final prefs = await SharedPreferences.getInstance();
     final token = prefs.getString(_tokenPrefsKey);
     if (token == null) {
@@ -279,8 +283,14 @@ class AppState extends ChangeNotifier {
       _applyAccountPayload(account);
       isLoggedIn = true;
       _registerPush();
-    } catch (_) {
-      await prefs.remove(_tokenPrefsKey);
+    } catch (e) {
+      // 2027-01-01: a weak network is not a sign-out. Try again a few times, and keep the saved token for the next start.
+      final network = e is ApiException ? e.statusCode == 0 || e.statusCode >= 500 : e is http.ClientException || e is SocketException;
+      if (network && DateTime.now().difference(start).inSeconds < 10) {
+        await Future<void>.delayed(const Duration(seconds: 2));
+        return restoreSession(since: start);
+      }
+      if (!network) await prefs.remove(_tokenPrefsKey);
       _api.setToken(null);
     }
     sessionLoading = false;

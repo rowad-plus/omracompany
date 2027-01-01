@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../services/chat_backend.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/shared_widgets.dart';
@@ -60,7 +61,11 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                           for (var i = 0; i < notifications.length; i++) ...[
                             if (i > 0) const Divider(height: 21),
                             InkWell(
-                              onTap: () => context.read<AppState>().markNotificationRead(notifications[i].id),
+                              onTap: () {
+                                final n = notifications[i];
+                                context.read<AppState>().markNotificationRead(n.id);
+                                if (n.type == 'chat' && n.bookingId != null) openOfficeChat(context, n.bookingId!);
+                              },
                               child: Row(
                                 children: [
                                   Expanded(

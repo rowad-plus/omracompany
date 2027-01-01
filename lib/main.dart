@@ -13,6 +13,7 @@ import 'screens/root_shell.dart';
 import 'screens/notifications/notifications_screen.dart';
 import 'screens/wallet/tickets_screen.dart';
 import 'screens/wallet/wallet_screen.dart';
+import 'screens/trips/design_requests_screen.dart';
 import 'services/force_update.dart';
 import 'services/live_updates.dart';
 import 'services/push_service.dart';
@@ -111,6 +112,10 @@ class _AuthGateState extends State<AuthGate> {
   /// تاني (حجز جديد، إلغاء، دفع، تسكين...) بيفتح شاشة الإشعارات.
   void _openNotifications([Map<String, dynamic>? data]) {
     final state = context.read<AppState>();
+    if (state.sessionLoading) {
+      PushService.instance.pendingLaunchTap = data; // opened once the session is ready
+      return;
+    }
     if (!state.isLoggedIn) return;
     final type = '${data?['type'] ?? ''}';
     // ticket-chat-20261219: a customer's chat message opens that conversation
@@ -125,6 +130,8 @@ class _AuthGateState extends State<AuthGate> {
         ? TicketDetailScreen(ticketId: ticketId)
         : type.startsWith('wallet.')
             ? const WalletScreen()
+            : type.startsWith('design_')
+            ? const DesignRequestsScreen() // 2027-01-01: a private umrah request opens the requests
             : const NotificationsScreen();
     navigatorKey.currentState?.push(MaterialPageRoute(builder: (_) => screen));
     state.fetchUnreadNotificationsCount();

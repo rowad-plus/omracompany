@@ -103,7 +103,7 @@ class _DesignRequestsScreenState extends State<DesignRequestsScreen> {
           decoration: TripStyle.card,
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
-              Expanded(child: Text('من ${r['city']} · ${_people(_i(r['persons']))}', style: TripStyle.text(16, FontWeight.w700))),
+              Expanded(child: Text('من ${_s(r['city']).isEmpty ? _s(r['country']) : r['city']} · ${_people(_i(r['persons']))}', style: TripStyle.text(16, FontWeight.w700))),
               _tag(st.$1, st.$2),
             ]),
             const SizedBox(height: 4),
@@ -140,7 +140,7 @@ class _DesignRequestsScreenState extends State<DesignRequestsScreen> {
           : RefreshIndicator(
               onRefresh: _load,
               child: ListView(padding: const EdgeInsets.fromLTRB(16, 14, 16, 40), children: [
-                Text('عملاء طلبوا عمرة خاصة بهم. أرسل عرضك بالسعر، تراجعه خدمة العملاء، ثم يقارن العميل ويحجز. يصلك اسمه ورقمه بعد الحجز.',
+                Text('عملاء طلبوا عمرة خاصة بهم. أرسل عرضك بالسعر ويصل للعميل مباشرة، ثم يقارن ويحجز. يصلك اسمه ورقمه بعد الحجز.',
                     style: TripStyle.text(13.5, FontWeight.w400, TripStyle.grey)),
                 const SizedBox(height: 12),
                 if (rows.isEmpty)
@@ -216,7 +216,7 @@ class _DesignOfferScreenState extends State<DesignOfferScreen> {
       });
       if (!mounted) return;
       setState(() => r = Map<String, dynamic>.from(x as Map));
-      _say('أُرسل عرضك. تراجعه خدمة العملاء ثم يصل للعميل.');
+      _say('وصل عرضك للعميل. نخبرك إذا حجز.');
     } catch (e) {
       if (mounted) _say('$e');
     } finally {

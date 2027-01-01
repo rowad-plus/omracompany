@@ -6,6 +6,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:provider/provider.dart';
 
 import '../state/app_state.dart';
+import '../widgets/chat_media.dart';
 import '../widgets/whatsapp_chat.dart';
 import 'api_client.dart';
 
@@ -21,7 +22,7 @@ ChatBackend officeChatBackend(ApiClient api, int bookingId) => ChatBackend(
 
 Future<void> openOfficeChat(BuildContext context, int bookingId) {
   final api = context.read<AppState>().api;
-  return Navigator.of(context).push(MaterialPageRoute(builder: (_) => WaChatScreen(backend: officeChatBackend(api, bookingId))));
+  return openChatOnce(Navigator.of(context), bookingId, (_) => WaChatScreen(backend: officeChatBackend(api, bookingId)));
 }
 
 Future<void> openOfficeChatList(BuildContext context) {

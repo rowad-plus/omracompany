@@ -106,8 +106,10 @@ class AppNotification {
   final String timeAgo;
   final bool isRead;
   final NotificationKind kind;
+  final int? bookingId;
 
   const AppNotification({
+    this.bookingId,
     required this.id,
     required this.type,
     required this.title,
@@ -132,6 +134,7 @@ class AppNotification {
         timeAgo: json['time_ago'] as String? ?? '',
         isRead: json['is_read'] as bool? ?? false,
         kind: _kindForType(json['type'] as String? ?? ''),
+        bookingId: json['data'] is Map ? int.tryParse('${(json['data'] as Map)['booking_id'] ?? ''}') : null,
       );
 }
 
