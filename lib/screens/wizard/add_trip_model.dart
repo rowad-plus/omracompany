@@ -527,6 +527,119 @@ class SaudiTripModel extends AddTripModel {
   }
 }
 
+// ── «رحلة المدينة» (madinah-trip-20261230): Saudi offices, a visit or an overnight trip to Madinah only ──
+// Twin of the site form madinah-trip.blade.php.
+
+class MadinahTripModel extends SaudiTripModel {
+  bool overnight = false;
+
+  MadinahTripModel({super.trip, required super.cities, super.defaultCityId, super.today}) {
+    dest = 'المدينة فقط';
+    v['p3'] = '';
+    v['title'] = '';
+    final t = trip;
+    if (t == null) {
+      v['n'] = '1';
+      return;
+    }
+    overnight = t['madinah_stay'] != 'visit';
+    for (final k in [2, 3]) {
+      final row = _list<Map>(t['family_prices']).where((f) => num.parse('${f['persons_count']}').toInt() == k).firstOrNull;
+      v['p$k'] = strOf(row?['price']);
+    }
+    final old = '${t['title_plain'] ?? t['title'] ?? ''}'.trim();
+    if (old != autoTitle) v['title'] = old;
+  }
+
+  void setOvernight(bool x) {
+    overnight = x;
+    if (x && daysCount < 2) v['n'] = '2';
+  }
+
+  @override
+  String get heading => 'رحلة المدينة';
+  @override
+  List<String> get steps => const ['الرحلة', 'السعر', 'العنوان والنشر'];
+  @override
+  List<String> get extraKeys => const [];
+  @override
+  bool get isStay => false;
+  @override
+  bool get hasStay => overnight;
+  @override
+  bool get sleepsMadinah => overnight;
+
+  @override
+  String get autoTitle {
+    final x = daysCount, d = x == 1 ? 'يوم واحد' : x == 2 ? 'يومين' : x <= 10 ? '$x أيام' : '$x يومًا';
+    return '${overnight ? 'المدينة المنورة مبيت $d' : 'زيارة المدينة المنورة${x > 1 ? ' $d' : ''}'} من $city';
+  }
+
+  @override
+  String get title => (v['title'] ?? '').trim().isEmpty ? autoTitle : v['title']!.trim();
+
+  @override
+  List<PreviewCard> get previews {
+    final all = groups;
+    return [
+      for (final g in all)
+        PreviewCard(
+          title + (all.length < 2 ? '' : ' – ${all.where((x) => x.period == g.period).length > 1 ? t12(g.time) : periodName(g.period)}'),
+          [
+            '${kind == 'يومي' && g.days.length == 7 ? 'كل يوم' : byDates ? g.days.map(dayLabel).join('، ') : 'كل ${g.days.join(' و')}'} · ${overnight ? 'المدينة مبيت' : 'المدينة زيارة'}',
+            'التحرك ${t12(g.time)}',
+            if (overnight) ...hotelLine('', 'dmd', 'المدينة'),
+          ],
+        ),
+    ];
+  }
+
+  @override
+  String check(int step) {
+    if (step == 1) {
+      final e = super.check(1);
+      return e.isNotEmpty ? e : overnight && daysCount < 2 ? 'المبيت يحتاج يومين على الأقل.' : '';
+    }
+    if (step == 2 && n('p') == 0) return overnight ? 'اكتب سعر الشخص في غرفة مشتركة.' : 'اكتب سعر الشخص.';
+    return '';
+  }
+
+  @override
+  Map<String, dynamic> data() {
+    final d = super.data(), notes = (v['notes'] ?? '').trim(), old = trip?['description'];
+    return {
+      ...d,
+      'dest_order': 'madinah_first',
+      'madinah_stay': overnight ? 'overnight' : 'visit',
+      'madinah_days': overnight ? daysCount : 0,
+      'private_room_price': overnight && n('p1') > 0 ? n('p1') : '',
+      'extra_room_price': '',
+      'extension_price_person': '',
+      'extension_price_family': '',
+      'family_prices': [
+        if (overnight)
+          for (final k in [2, 3])
+            if (n('p$k') > 0) {'persons_count': k, 'price': n('p$k')},
+      ],
+      'description': notes.isEmpty
+          ? ''
+          : plainText(old) == notes
+              ? old
+              : notes.split('\n').map((x) => '<p>${_escape(x)}</p>').join(),
+      'plan': {'kind': 'madinah', ...d['plan'] as Map<String, dynamic>, 'legs': <String, dynamic>{}},
+    };
+  }
+
+  @override
+  Map<String, dynamic> stateJson() => {...super.stateJson(), 'overnight': overnight};
+  @override
+  void restoreState(Map<String, dynamic> d) {
+    super.restoreState(d);
+    overnight = d['overnight'] == true;
+    dest = 'المدينة فقط';
+  }
+}
+
 // ── offices outside Saudi Arabia: 4 steps ──────────────────────────────────
 
 const bedLabels = {6: 'غرفة مشتركة 6 أسرّة', 5: 'غرفة مشتركة 5 أسرّة', 4: 'غرفة مشتركة 4 أسرّة', 3: 'غرفة 3 أسرّة', 2: 'غرفة سريرين', 1: 'غرفة خاصة لشخص واحد'};

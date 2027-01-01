@@ -18,7 +18,8 @@ import 'trip_wizard_screen.dart';
 class TripFormGate extends StatefulWidget {
   final int? editingTripId;
   final String? need; // «رحلات تحتاج تحديث»: what is missing (days | dates | photos) -> opens on its step
-  const TripFormGate({super.key, this.editingTripId, this.need});
+  final bool madinah; // «رحلات المدينة» (Saudi offices)
+  const TripFormGate({super.key, this.editingTripId, this.need, this.madinah = false});
 
   @override
   State<TripFormGate> createState() => _TripFormGateState();
@@ -44,7 +45,7 @@ class _TripFormGateState extends State<TripFormGate> {
         final data = id == null ? null : await state.fetchTripEditData(id);
         final mine = data != null && data['trip_meta'] is Map && data['trip_meta']['form'] != null;
         // The new form is written in Arabic; a new trip in another language keeps the translated wizard.
-        if (id == null ? state.language == AppLanguage.ar : mine) {
+        if (id == null ? state.language == AppLanguage.ar || widget.madinah : mine) {
           final m = _model(state, data);
           if (widget.need == 'photos') m.step = m.steps.length;
           if (widget.need == 'dates' && m is OutsideTripModel) m.step = 2;
@@ -59,6 +60,9 @@ class _TripFormGateState extends State<TripFormGate> {
 
   AddTripModel _model(AppState s, Map<String, dynamic>? trip) {
     final cities = [for (final c in s.tripFormCities) (id: c.id, name: c.name)];
+    if (s.tripFormSaudi && (widget.madinah || (trip?['trip_meta'] is Map && trip!['trip_meta']['kind'] == 'madinah'))) {
+      return MadinahTripModel(trip: trip, cities: cities, defaultCityId: s.tripFormDefaultCityId);
+    }
     return s.tripFormSaudi
         ? SaudiTripModel(trip: trip, cities: cities, defaultCityId: s.tripFormDefaultCityId)
         : OutsideTripModel(trip: trip, cities: cities, defaultCityId: s.tripFormDefaultCityId, currency: s.tripFormCurrency, hijriMonths: s.tripFormHijriMonths);
@@ -98,7 +102,7 @@ class _AddTripScreenState extends State<AddTripScreen> with WidgetsBindingObserv
   String err = '';
   bool busy = false, done = false, touched = false, restored = false;
   int _form = 0; // new key = all inputs start again
-  late final String _draftKey = 'add_trip_draft_${context.read<AppState>().activeCompanyId ?? 0}';
+  late final String _draftKey = 'add_trip_draft_${m is MadinahTripModel ? 'madinah_' : ''}${context.read<AppState>().activeCompanyId ?? 0}';
 
   @override
   void initState() {
@@ -143,7 +147,7 @@ class _AddTripScreenState extends State<AddTripScreen> with WidgetsBindingObserv
   Future<void> _startOver() async {
     await (await SharedPreferences.getInstance()).remove(_draftKey);
     done = true; // do not save this screen again
-    if (mounted) Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const TripFormGate()));
+    if (mounted) Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => TripFormGate(madinah: m is MadinahTripModel)));
   }
 
   void _set(VoidCallback f) => setState(() {
@@ -419,6 +423,14 @@ class _AddTripScreenState extends State<AddTripScreen> with WidgetsBindingObserv
   // ── Saudi ────────────────────────────────────────────────────────────────
 
   List<Widget> _saudi1(SaudiTripModel s) => [
+        if (s is MadinahTripModel)
+          _card('نوع الرحلة', [
+            _grid(2, [
+              _btn('المدينة زيارة', () => _set(() => s.setOvernight(false)), on: !s.overnight),
+              _btn('المدينة مبيت', () => _set(() => s.setOvernight(true)), on: s.overnight),
+            ]),
+            _pair(_city('مدينة الانطلاق'), _field('عدد الأيام', 'n')),
+          ]),
         _card('متى تنطلق الرحلة؟', [
           _grid(3, _one(const ['يومي', 'أسبوعي', 'تواريخ محددة'], s.kind, (x) => s.kind = x)),
           if (s.kind == 'يومي') _note('الرحلة متاحة كل يوم.'),
@@ -470,7 +482,7 @@ class _AddTripScreenState extends State<AddTripScreen> with WidgetsBindingObserv
               ],
             ]),
         ]),
-        _card('الرحلة', [
+        if (s is! MadinahTripModel) _card('الرحلة', [
           _pair(_city('مدينة الانطلاق'), _field('عدد الأيام', 'n')),
           _grid(2, _one(const ['مكة فقط', 'مكة + زيارة المدينة', 'مكة + مبيت المدينة', 'المدينة فقط'], s.dest, (x) => s.dest = x)),
           if (s.isStay) _pair(_field('كم ليلة في مكة؟', 'mkn'), _field('كم ليلة في المدينة؟', 'mdn')),
@@ -550,6 +562,32 @@ class _AddTripScreenState extends State<AddTripScreen> with WidgetsBindingObserv
             ]),
         ]),
       ];
+
+  List<Widget> _madinahPrices(MadinahTripModel s) => [
+        _card('السعر بالريال', [
+          if (!s.overnight) _price('سعر الشخص', 'p') else ...[
+            _price('الشخص في غرفة مشتركة', 'p'),
+            _ruled([_note('الغرفة الخاصة: اكتب سعر الغرفة كاملة، واترك الخانة فارغة إذا كانت غير متوفرة.')]),
+            _price('غرفة خاصة لشخص واحد', 'p1'),
+            _price('غرفة خاصة لشخصين', 'p2', 'السعر للشخصين معًا'),
+            _price('غرفة خاصة لـ3 أشخاص', 'p3', 'السعر للثلاثة معًا'),
+          ],
+        ]),
+      ];
+
+  /// Title (already written, can be changed) and details, before publishing.
+  Widget _madinahText(MadinahTripModel s) => _card('العنوان والتفاصيل', [
+        Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          ExcludeSemantics(child: _label('عنوان الرحلة', 'مكتوب لك تلقائيًا، ويمكنك تغييره')),
+          const SizedBox(height: 6),
+          _input('title', s.title, (x) => s.v['title'] = x.trim() == s.autoTitle ? '' : x, lines: 2, label: 'عنوان الرحلة'),
+        ]),
+        Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          ExcludeSemantics(child: _label('تفاصيل الرحلة', 'اختياري، يقرأها العميل قبل الحجز')),
+          const SizedBox(height: 6),
+          _input('notes', s.v['notes'] ?? '', (x) => s.v['notes'] = x, lines: 5, label: 'تفاصيل الرحلة'),
+        ]),
+      ]);
 
   /// Press a seat type: its box opens and the page goes down to it («إزالة» in the box = not sold).
   void _openSeat(SaudiTripModel s, String kind) {
@@ -666,6 +704,7 @@ class _AddTripScreenState extends State<AddTripScreen> with WidgetsBindingObserv
                 ),
           ]),
         ),
+      if (x is MadinahTripModel) _madinahText(x),
       _card('ارفع صور الرحلة', [
         _note('الصورة المختارة غلافًا هي التي تظهر في كرت الرحلة.'),
         Material(
@@ -699,7 +738,7 @@ class _AddTripScreenState extends State<AddTripScreen> with WidgetsBindingObserv
               ]),
           ]),
       ]),
-      _card('هل تضيف شيئًا آخر؟', [
+      if (m.extraKeys.isNotEmpty) _card('هل تضيف شيئًا آخر؟', [
         _note(x is SaudiTripModel ? 'اختياري، ويمكنك إضافته في أي وقت.' : 'اختياري، ويمكنك إضافته بعد النشر.'),
         for (final k in m.extraKeys) _extra(k, x is SaudiTripModel),
       ]),
@@ -736,7 +775,7 @@ class _AddTripScreenState extends State<AddTripScreen> with WidgetsBindingObserv
   List<Widget> _body() {
     final x = m;
     if (m.step == m.steps.length) return _review();
-    if (x is SaudiTripModel) return x.step == 1 ? _saudi1(x) : _saudi2(x);
+    if (x is SaudiTripModel) return x.step == 1 ? _saudi1(x) : x is MadinahTripModel ? _madinahPrices(x) : _saudi2(x);
     if (x is OutsideTripModel) return x.step == 1 ? _outside1(x) : x.step == 2 ? _outside2(x) : _outside3(x);
     return const [];
   }

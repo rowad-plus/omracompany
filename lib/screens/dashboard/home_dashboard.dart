@@ -79,7 +79,7 @@ class _HomeDashboardState extends State<HomeDashboard> {
 
   Future<void> _go(Widget page) => Navigator.of(context).push(MaterialPageRoute(builder: (_) => page));
 
-  Widget _addTrip(String Function(String) t) => Semantics(
+  Widget _addTrip(String Function(String) t, {bool madinah = false}) => Semantics(
         button: true,
         child: Material(
           borderRadius: BorderRadius.circular(18),
@@ -87,7 +87,7 @@ class _HomeDashboardState extends State<HomeDashboard> {
           color: TripStyle.gold,
           child: InkWell(
             onTap: () async {
-              await _go(const TripFormGate());
+              await _go(TripFormGate(madinah: madinah));
               if (mounted) _refreshAll();
             },
             child: Padding(
@@ -97,13 +97,13 @@ class _HomeDashboardState extends State<HomeDashboard> {
                   width: 48,
                   height: 48,
                   decoration: BoxDecoration(color: Colors.white.withValues(alpha: .16), borderRadius: BorderRadius.circular(14)),
-                  child: const Icon(Icons.add, color: Colors.white, size: 28),
+                  child: Icon(madinah ? Icons.mosque_outlined : Icons.add, color: Colors.white, size: 28),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(t('action_add_new_trip'), style: TripStyle.text(17, FontWeight.w700, Colors.white)),
-                    Text(t('hint_add_trip'), style: TripStyle.text(13, FontWeight.w400, Colors.white)),
+                    Text(t(madinah ? 'action_madinah_trips' : 'action_add_new_trip'), style: TripStyle.text(17, FontWeight.w700, Colors.white)),
+                    Text(t(madinah ? 'hint_madinah_trips' : 'hint_add_trip'), style: TripStyle.text(13, FontWeight.w400, Colors.white)),
                   ]),
                 ),
               ]),
@@ -398,6 +398,8 @@ class _HomeDashboardState extends State<HomeDashboard> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (_may(state, 'umrah.manage')) _addTrip(t),
+                // madinah-trip-20261230: under the umrah button, Saudi offices only
+                if (state.companyIsSaudi && _may(state, 'umrah.manage')) ...[const SizedBox(height: 10), _addTrip(t, madinah: true)],
                 // 2026-12-27: each button = icon + name + one line saying what it does, in groups.
                 _group(t('home_group_sales'), [
                   // Egypt has no online payment.

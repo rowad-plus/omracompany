@@ -1982,6 +1982,8 @@ class AppStrings {
     'home_group_sales': {AppLanguage.ar: 'الحجوزات والمعتمرون', AppLanguage.en: 'Bookings and pilgrims', AppLanguage.ur: 'بکنگ اور زائرین', AppLanguage.fr: 'Réservations et pèlerins'},
     'home_group_trips': {AppLanguage.ar: 'رحلاتك وتجهيزها', AppLanguage.en: 'Your trips', AppLanguage.ur: 'آپ کے ٹرپس', AppLanguage.fr: 'Vos voyages'},
     'home_group_prices': {AppLanguage.ar: 'أسعار المواسم والنقل', AppLanguage.en: 'Season and transport prices', AppLanguage.ur: 'موسم اور ٹرانسپورٹ کی قیمتیں', AppLanguage.fr: 'Prix de saison et transport'},
+    'action_madinah_trips': {AppLanguage.ar: 'رحلات المدينة', AppLanguage.en: 'Madinah trips', AppLanguage.ur: 'مدینہ کے سفر', AppLanguage.fr: 'Voyages à Médine'},
+    'hint_madinah_trips': {AppLanguage.ar: 'زيارة أو مبيت، السعر وعدد الأيام', AppLanguage.en: 'Visit or overnight, price and days', AppLanguage.ur: 'زیارت یا قیام، قیمت اور دن', AppLanguage.fr: 'Visite ou nuitée, prix et jours'},
     'hint_add_trip': {AppLanguage.ar: 'اكتب التفاصيل والأسعار وانشرها', AppLanguage.en: 'Add details and prices, then publish', AppLanguage.ur: 'تفصیل اور قیمت لکھ کر شائع کریں', AppLanguage.fr: 'Ajoutez les détails et les prix, puis publiez'},
     'hint_pay_link': {AppLanguage.ar: 'المعتمر يدفع بالبطاقة أو تمارا', AppLanguage.en: 'The pilgrim pays by card or Tamara', AppLanguage.ur: 'زائر کارڈ یا تمارا سے ادائیگی کرے', AppLanguage.fr: 'Le pèlerin paie par carte ou Tamara'},
     'hint_design_requests': {AppLanguage.ar: 'أرسل عرضك لمن يطلب عمرة خاصة', AppLanguage.en: 'Send your offer for private requests', AppLanguage.ur: 'نجی عمرہ کے لیے اپنی پیشکش بھیجیں', AppLanguage.fr: 'Envoyez votre offre aux demandes privées'},
